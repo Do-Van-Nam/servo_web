@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<script src="_ds/withings-health-app-265184e3-be79-4fe3-80b2-268112484f9a/_ds_bundle.js"></script>
+<script src="./image-slot.js"></script>
+<style>
+  body{margin:0;background:#000;font-family:-apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;
+    --bg:#000;--bg2:#08080A;--sb:#0E0E10;--s1:#1C1C1E;--s2:#2C2C2E;--s3:#3A3A3C;--ln:#1C1C1E;--ln2:#2C2C2E;--tx:#fff;--tx2:#98989F;--tx3:#7C7C82;--inv:#fff;--oninv:#000;--acs:#232A5C;--act:#B3C0FF;--gr:#34C759;--grs:#12301D;--or:#FF9F0A;--ors:#33240A;--rd:#FF6259;--rds:#3A2020;--pk:#FF4D8D;--pks:#331222;--hero:radial-gradient(120% 90% at 80% 0%,#232A5C 0%,#000 65%);--sh:0 24px 60px rgba(0,0,0,.6);}
+  a{color:var(--act);text-decoration:none;} a:hover{color:var(--tx);text-decoration:underline;}
+  input,textarea{font-family:inherit;}
+  *{scrollbar-width:none;} *::-webkit-scrollbar{display:none;}
+  input::placeholder,textarea::placeholder{color:var(--tx3);}
+  @keyframes swIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+  @keyframes swSheet{from{transform:translateY(100%);}to{transform:none;}}
+  @keyframes swPop{from{opacity:0;transform:translateY(12px) scale(.97);}to{opacity:1;transform:none;}}
+</style>
+</helmet>
+
+<div style="{{ themeStyle }}">
+<div style="min-height:100vh;background:var(--bg);color:var(--tx);transition:background .25s ease,color .25s ease;">
+
+  <div style="display:flex;justify-content:center;padding:10px 16px;background:var(--bg2);border-bottom:1px solid var(--ln);">
+    <div style="display:flex;gap:2px;padding:3px;background:var(--s1);border-radius:999px;overflow-x:auto;max-width:100%;">
+      <sc-for list="{{ surfaceSeg }}" as="o" hint-placeholder-count="3">
+        <button onClick="{{ o.onPick }}" style="border:0;cursor:pointer;font-family:inherit;white-space:nowrap;white-space:nowrap;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:700;background:{{ o.bg }};color:{{ o.fg }};">{{ o.label }}</button>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- ================= CUSTOMER WEBSITE ================= -->
+  <sc-if value="{{ isSite }}" hint-placeholder-val="{{ true }}">
+    <div style="position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--ln);">
+      <div style="max-width:1200px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;">
+        <button onClick="{{ goHome }}" style="border:0;background:none;cursor:pointer;font-family:inherit;color:var(--tx);display:flex;align-items:baseline;gap:8px;padding:0;">
+          <span style="font-size:24px;font-weight:800;letter-spacing:-0.02em;">Servo</span>
+          <span style="font-size:12px;font-weight:600;color:var(--tx2);">{{ t.tagline }}</span>
+        </button>
+        <nav style="display:flex;gap:4px;flex:1 1 auto;overflow-x:auto;">
+          <sc-for list="{{ siteNav }}" as="n" hint-placeholder-count="4">
+            <button onClick="{{ n.onPick }}" style="border:0;cursor:pointer;font-family:inherit;white-space:nowrap;padding:10px 16px;border-radius:999px;font-size:15px;font-weight:600;background:{{ n.bg }};color:{{ n.fg }};">{{ n.label }}</button>
+          </sc-for>
+        </nav>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="display:flex;gap:2px;padding:3px;background:var(--s1);border-radius:999px;">
+            <sc-for list="{{ themeSeg }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.onPick }}" style="border:0;cursor:pointer;font-family:inherit;white-space:nowrap;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:700;background:{{ o.bg }};color:{{ o.fg }};">{{ o.label }}</button></sc-for>
+          </div>
+          <div style="display:flex;gap:2px;padding:3px;background:var(--s1);border-radius:999px;">
+            <sc-for list="{{ langSeg }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.onPick }}" style="border:0;cursor:pointer;font-family:inherit;white-space:nowrap;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:700;background:{{ o.bg }};color:{{ o.fg }};">{{ o.label }}</button></sc-for>
+          </div>
+          <button onClick="{{ goCart }}" style="border:0;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:var(--inv);color:var(--oninv);font-size:14px;font-weight:700;white-space:nowrap;">
+            <span>{{ t.cart }}</span>
+            <span style="min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#3D4A99;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;">{{ cartCount }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOME -->
+    <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+      <div style="animation:swIn .28s ease;">
+        <section style="background:var(--hero);padding:56px 24px 64px;">
+          <div style="max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:40px;align-items:center;">
+            <div style="display:flex;flex-direction:column;gap:22px;">
+              <div style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);">{{ t.heroEyebrow }}</div>
+              <h1 style="margin:0;font-size:clamp(38px,5.6vw,64px);line-height:1.02;font-weight:800;letter-spacing:-0.03em;text-wrap:balance;">{{ t.heroTitle }}</h1>
+              <p style="margin:0;font-size:18px;line-height:1.5;color:var(--tx2);max-width:460px;text-wrap:pretty;">{{ t.heroText }}</p>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                <button onClick="{{ goBook }}" style="border:0;cursor:pointer;font-family:inherit;padding:16px 26px;border-radius:999px;background:var(--inv);color:var(--oninv);font-size:16px;font-weight:700;">{{ t.bookTable }}</button>
+                <button onClick="{{ goMenu }}" style="border:0;cursor:pointer;font-family:inherit;padding:16px 26px;border-radius:999px;background:var(--s2);color:var(--tx);font-size:16px;font-weight:700;">{{ t.orderOnline }}</button>
+              </div>
+            </div>
+            <div style="aspect-ratio:4/3;width:100%;">
+              <image-slot id="web-hero" shape="rounded" radius="28" placeholder="Ảnh không gian / món đặc trưng"></image-slot>
+            </div>
+          </div>
+        </section>
+
+        <section style="max-width:1200px;margin:0 auto;padding:28px 24px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+          <sc-for list="{{ infoItems }}" as="i" hint-placeholder-count="3">
+            <div style="background:var(--s1);border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;">
+              <div style="font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);">{{ i.label }}</div>
+              <div style="font-size:17px;font-weight:700;">{{ i.value }}</div>
+            </div>
+          </sc-for>
+        </section>
+
+        <section style="max-width:1200px;margin:0 auto;padding:48px 24px 0;display:flex;flex-direction:column;gap:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+            <h2 style="margin:0;font-size:32px;font-weight:800;letter-spacing:-0.02em;">{{ t.featured }}</h2>
+            <button onClick="{{ goMenu }}" style="border:0;cursor:pointer;font-family:inherit;background:none;color:var(--act);font-size:15px;font-weight:700;padding:8px 0;">{{ t.seeMenu }} →</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;">
+            <sc-for list="{{ featured }}" as="d" hint-placeholder-count="4">
+              <div style="background:var(--s1);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;">
+                <div style="aspect-ratio:4/3;width:100%;"><image-slot id="dish-{{ d.id }}" shape="rect" placeholder="{{ t.photo }}"></image-slot></div>
+                <div style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;flex:1;">
+                  <div style="display:flex;flex-direction:column;gap:3px;">
+                    <div style="font-size:17px;font-weight:700;">{{ d.name }}</div>
+                    <div style="font-size:13px;color:var(--tx2);">{{ d.sub }}</div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;">
+                    <div style="font-size:17px;font-weight:800;">{{ d.price }}</div>
+                    <sc-if value="{{ d.none }}" hint-placeholder-val="{{ true }}"><button onClick="{{ d.add }}" style="border:0;cursor:pointer;font-family:inherit;padding:10px 16px;border-radius:999px;background:#3D4A99;color:#fff;font-size:14px;font-weight:700;">＋ {{ t.add }}</button></sc-if>
+                    <sc-if value="{{ d.has }}" hint-placeholder-val="{{ false }}">
+                      <div style="display:flex;align-items:center;gap:4px;background:var(--s2);border-radius:999px;padding:3px;">
+                        <button onClick="{{ d.dec }}" style="border:0;cursor:pointer;font-family:inherit;width:36px;height:36px;border-radius:999px;background:var(--s3);color:var(--tx);font-size:18px;font-weight:700;">−</button>
+                        <div style="min-width:24px;text-align:center;font-size:15px;font-weight:800;">{{ d.qty }}</div>
+                        <button onClick="{{ d.inc }}" style="border:0;cursor:pointer;font-family:inherit;width:36px;height:36px;border-radius:999px;background:#3D4A99;color:#fff;font-size:18px;font-weight:700;">＋</button>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ d.out }}" hint-placeholder-val="{{ false }}"><div style="padding:8px 12px;border-radius:999px;background:var(--rds);color:var(--rd);font-size:13px;font-weight:700;">{{ t.soldOut }}</div></sc-if>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+
+        <section style="max-width:1200px;margin:0 auto;padding:48px 24px 0;">
+          <div style="background:var(--s1);border-radius:28px;padding:32px;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;">
+            <div style="display:flex;flex-direction:column;gap:8px;max-width:560px;">
+              <h2 style="margin:0;font-size:28px;font-weight:800;letter-spacing:-0.02em;">{{ t.bandTitle }}</h2>
+              <p style="margin:0;font-size:16px;line-height:1.5;color:var(--tx2);text-wrap:pretty;">{{ t.bandText }}</p>
+            </div>
+            <button onClick="{{ goBook }}" style="border:0;cursor:pointer;font-family:inherit;padding:16px 26px;border-radius:999px;background:var(--inv);color:var(--oninv);font-size:16px;font-weight:700;">{{ t.bookTable }}</button>
+          </div>
+        </section>
+      </div>
+    </sc-if>
+
+    <!-- MENU -->
+    <sc-if value="{{ isMenu }}" hint-placeholder-val="{{ false }}">
+      <div style="max-width:1200px;margin:0 auto;padding:36px 24px 0;display:flex;flex-direction:column;gap:20px;animation:swIn .28s ease;">
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <h1 style="margin:0;font-size:40px;font-weight:800;letter-spacing:-0.03em;">{{ t.menu }}</h1>
+          <p style="margin:0;font-size:16px;color:var(--tx2);">{{ t.menuSub }}</p>
+        </div>
+        <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;">
+          <sc-for list="{{ menuChips }}" as="c" hint-placeholder-count="6">
+            <button onClick="{{ c.onPick }}" style="border:0;cursor:pointer;font-family:inherit;white-space:nowrap;padding:11px 18px;border-radius:999px;font-size:15px;font-weight:600;background:{{ c.bg }};color:{{ c.fg }};">{{ c.label }}</button>
+          </sc-for>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;">
+          <sc-for list="{{ menuDishes }}" as="d" hint-placeholder-count="8">
+            <div style="background:var(--s1);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;opacity:{{ d.op }};">
+              <div style="aspect-ratio:4/3;width:100%;"><image-slot id="dish-{{ d.id }}" shape="rect" placeholder="{{ t.photo }}"></image-slot></div>
+              <div style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;flex:1;">
+                <div style="display:flex;flex-direction:column;gap:3px;">
+                  <div style="font-size:17px;font-weight:700;">{{ d.name }}</div>
+                  <div style="font-size:13px;color:var(--tx2);">{{ d.sub }}</div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;">
+                  <div style="font-size:17px;font-weight:800;">{{ d.price }}</div>
+                  <sc-if value="{{ d.none }}" hint-placeholder-val="{{ true }}"><button onClick="{{ d.add }}" style="border:0;cursor:pointer;font-family:inherit;padding:10px 16px;border-radius:999px;background:#3D4A99;color:#fff;font-size:14px;font-weight:700;">＋ {{ t.add }}</button></sc-if>
+                  <sc-if value="{{ d.has }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;align-items:center;gap:4px;background:var(--s2);border-radius:999px;padding:3px;">
+                      <button onClick="{{ d.dec }}" style="border:0;cursor:pointer;font-family:inherit;width:36px;height:36px;border-radius:999px;background:var(--s3);color:var(--tx);font-size:18px;font-weight:700;">−</button>
+                      <div style="min-width:24px;text-align:center;font-size:15px;font-weight:800;">{{ d.qty }}</div>
+                      <button onClick="{{ d.inc }}" style="border:0;cursor:pointer;font-family:inherit;width:36px;height:36px;border-radius:999px;background:#3D4A99;color:#fff;font-size:18px;font-weight:700;">＋</button>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ d.out }}" hint-placeholder-val="{{ false }}"><div style="padding:8px 12px;border-radius:999px;background:var(--rds);color:var(--rd);font-size:13px;font-weight:700;">{{ t.soldOut }}</div></sc-if>
+                </div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <sc-if value="{{ showCartBar }}" hint-placeholder-val="{{ false }}">
+          <div style="position:sticky;bottom:20px;display:flex;justify-content:center;pointer-events:none;">
+            <button onClick="{{ goCart }}" style="pointer-events:auto;border:0;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:16px;padding:14px 16px 14px 14px;border-radius:999px;background:#3D4A99;color:#fff;box-shadow:var(--sh);animation:swPop .3s cubic-bezier(.2,.8,.2,1);">
+              <span style="width:34px;height:34px;border-radius:999px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;">{{ cartCount }}</span>
+              <span style="font-size:16px;font-weight:700;">{{ t.viewCart }}</span>
+              <span style="font-size:16px;font-weight:800;padding-right:6px;">{{ cartSubtotal }}</span>
+            </button>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <!-- BOOK -->
+    <sc-if value="{{ isBook }}" hint-placeholder-val="{{ false }}">
+      <div style="max-width:1200px;margin:0 auto;padding:36px 24px 0;display:flex;flex-direction:column;gap:20px;animation:swIn .28s ease;">
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <h1 style="margin:0;font-size:40px;font-weight:800;letter-spacing:-0.03em;">{{ t.bookTable }}</h1>
+          <p style="margin:0;font-size:16px;color:var(--tx2);">{{ t.bookSub }}</p>
+        </div>
+        <sc-if value="{{ bookDone }}" hint-placeholder-val="{{ false }}">
+          <div style="max-width:520px;background:var(--s1);border-radius:28px;padding:32px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;animation:swPop .3s cubic-bezier(.2,.8,.2,1);">
+            <div style="width:72px;height:72px;border-radius:999px;background:#34C759;color:#08240F;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;">✓</div>
+            <div style="font-size:24px;font-weight:800;">{{ t.booked }}</div>
+            <div style="font-size:15px;color:var(--tx2);line-height:1.5;">{{ bookSummaryLine }}</div>
+            <div style="font-size:13px;color:var(--tx2);">{{ t.bookCode }} <b style="color:var(--tx);">{{ bookCode }}</b></div>
+            <button onClick="{{ resetBook }}" style="border:0;cursor:pointer;font-family:inherit;margin-top:6px;padding:14px 24px;border-radius:999px;background:var(--s2);color:var(--tx);font-size:15px;font-weight:700;">{{ t.bookAgain }}</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ bookForm }}" hint-placeholder-val="{{ true }}">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start;">
+            <div style="background:var(--s1);border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:22px;grid-column:span 2;min-width:0;">
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);">{{ t.date }}</div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;">
+                  <sc-for list="{{ bookDays }}" as="d" hint-placeholder-count="7">
+                    <button onClick="{{ d.onPick }}" style="cursor:pointer;font-family:inherit;padding:12px 6px;border-radius:18px;border:1.5px solid {{ d.bd }};background:{{ d.bg }};color:{{ d.fg }};display:flex;flex-direction:column;align-items:center;gap:4px;">
+                      <span style="font-size:12px;font-weight:600;opacity:.8;">{{ d.top }}</span>
+                      <span style="font-size:17px;font-weight:800;">{{ d.date }}</span>
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);">{{ t.time }}</div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;">
+                  <sc-for list="{{ bookSlots }}" as="s" hint-placeholder-count="12">
+                    <button onClick="{{ s.onPick }}" style="cursor:pointer;font-family:inherit;padding:12px 6px;border-radius:999px;border:1.5px solid {{ s.bd }};background:{{ s.bg }};color:{{ s.fg }};font-size:15px;font-weight:700;text-decoration:{{ s.deco }};">{{ s.t }}</button>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:22px;">
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  <div style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);">{{ t.guests }}</div>
+                  <div style="display:flex;align-items:center;gap:6px;background:var(--s2);border-radius:999px;padding:4px;width:max-content;">
+                    <button onClick="{{ decSize }}" style="border:0;cursor:pointer;font-family:inherit;width:44px;height:44px;border-radius:999px;background:var(--s3);color:var(--tx);font-size:20px;font-weight:700;">−</button>
+                    <div style="min-width:64px;text-align:center;font-size:17px;font-weight:800;">{{ bookSizeLabel }}</div>
+                    <button onClick="{{ incSize }}" style="border:0;cursor:pointer;font-family:inherit;width:44px;height:44px;border-radius:999px;background:#3D4A99;color:#fff;font-size:20px;font-weight:700;">＋</button>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  <div style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);">{{ t.zone }}</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    <sc-for list="{{ bookZones }}" as="z" hint-placeholder-count="3">
+                      <button onClick="{{ z.onPick }}" style="border:0;cursor:pointer;font-family:inherit;padding:14px 18px;border-radius:999px;font-size:15px;font-weight:600;background:{{ z.bg }};color:{{ z.fg }};">{{ z.label }}</button>
+                    </sc-for>
+                  </div>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+                <label style="display:flex;flex-direction:column;gap:8px;">
+                  <span style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);">{{ t.fullName }}</span>
+                  <input value="{{ bName }}" onChange="{{ onBName }}" placeholder="Nguyễn Văn An" style="background:var(--s2);border:1.5px solid var(--s3);border-radius:16px;padding:15px 16px;font-size:16px;color:var(--tx);outline:none;"></input>
+                </label>
+                <label style="display:flex;flex-direction:column;gap:8px;">
+                  <span style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);">{{ t.phone }}</span>
+                  <input value="{{ bPhone }}" onChange="{{ onBPhone }}" placeholder="09xx xxx xxx" style="background:var(--s2);border:1.5px solid var(--s3);border-radius:16px;padding:15px 16px;font-size:16px;color:var(--tx);outline:none;"></input>
+                </label>
+              </div>
+              <label style="display:flex;flex-direction:column;gap:8px;">
+                <span style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);">{{ t.note }}</span>
+                <textarea value="{{ bNote }}" onChange="{{ onBNote }}" rows="2" placeholder="{{ t.notePh }}" style="background:var(--s2);border:1.5px solid var(--s3);border-radius:16px;padding:15px 16px;font-size:16px;color:var(--tx);outline:none;resize:vertical;"></textarea>
+              </label>
+            </div>
+            <div style="background:var(--s1);border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:14px;position:sticky;top:96px;">
+              <div style="font-size:20px;font-weight:800;">{{ t.summary }}</div>
+              <sc-for list="{{ bookSummary }}" as="r" hint-placeholder-count="4">
+                <div style="display:flex;justify-content:space-between;gap:12px;font-size:15px;"><span style="color:var(--tx2);">{{ r.k }}</span><span style="font-weight:700;text-align:right;">{{ r.v }}</span></div>
+              </sc-for>
+              <div style="height:1px;background:var(--s3);"></div>
+              <div style="font-size:13px;line-height:1.5;color:var(--tx2);">{{ t.holdNote }}</div>
+              <button onClick="{{ confirmBook }}" style="border:0;cursor:pointer;font-family:inherit;padding:17px;border-radius:999px;font-size:16px;font-weight:700;background:{{ bookBtnBg }};color:{{ bookBtnFg }};">{{ t.confirmBook }}</button>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <!-- CART / CHECKOUT -->
+    <sc-if value="{{ isCart }}" hint-placeholder-val="{{ false }}">
+      <div style="max-width:1200px;margin:0 auto;padding:36px 24px 0;display:flex;flex-direction:column;gap:20px;animation:swIn .28s ease;">
+        <h1 style="margin:0;font-size:40px;font-weight:800;letter-spacing:-0.03em;">{{ t.checkout }}</h1>
+        <sc-if value="{{ cartEmpty }}" hint-placeholder-val="{{ false }}">
+          <div style="background:var(--s1);border-radius:28px;padding:40px 24px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;">
+            <div style="font-size:18px;font-weight:700;">{{ t.cartEmpty }}</div>
+            <button onClick="{{ goMenu }}" style="border:0;cursor:pointer;font-family:inherit;padding:14px 24px;border-radius:999px;background:var(--inv);color:var(--oninv);font-size:15px;font-weight:700;">{{ t.seeMenu }}</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ cartFull }}" hint-placeholder-val="{{ true }}">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start;">
+            <div style="display:flex;flex-direction:column;gap:16px;grid-column:span 2;min-width:0;">
+              <div style="background:var(--s1);border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:10px;">
+                <div style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);padding:0 4px;">{{ t.yourItems }}</div>
+                <sc-for list="{{ cartLines }}" as="l" hint-placeholder-count="3">
+                  <div style="display:flex;align-items:center;gap:14px;background:var(--s2);border-radius:18px;padding:10px 12px;">
+                    <div style="width:56px;height:56px;flex-shrink:0;"><image-slot id="dish-{{ l.id }}" shape="rounded" radius="14" placeholder="{{ t.photo }}"></image-slot></div>
+                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;">
+                      <div style="font-size:16px;font-weight:600;">{{ l.name }}</div>
+                      <div style="font-size:13px;color:var(--tx2);">{{ l.unit }}</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:4px;">
+                      <button onClick="{{ l.dec }}" style="border:0;cursor:pointer;font-family:inherit;width:40px;height:40px;border-radius:14px;background:var(--s3);color:var(--tx);font-size:18px;font-weight:700;">−</button>
+                      <div style="min-width:28px;text-align:center;font-size:16px;font-weight:800;">{{ l.qty }}</div>
+                      <button onClick="{{ l.inc }}" style="border:0;cursor:pointer;font-family:inherit;width:40px;height:40px;border-radius:14px;background:#3D4A99;color:#fff;font-size:18px;font-weight:700;">＋</button>
+                    </div>
+                    <div style="min-width:96px;text-align:right;font-size:16px;font-weight:800;">{{ l.total }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="background:var(--s1);border-radius:28px;padding:20px 24px 24px;display:flex;flex-direction:column;gap:18px;">
+                <div style="display:flex;gap:2px;padding:3px;background:var(--s2);border-radius:999px;">
+                  <sc-for list="{{ fulfilSeg }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.onPick }}" style="flex:1;white-space:nowrap;border:0;cursor:pointer;font-family:inherit;padding:12px;border-radius:999px;font-size:15px;font-weight:600;background:{{ o.bg }};color:{{ o.fg }};">{{ o.label }}</button></sc-for>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+                  <label style="display:flex;flex-direction:column;gap:8px;">
+                    <span style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);">{{ t.fullName }}</span>
+                    <input value="{{ fName }}" onChange="{{ onFName }}" placeholder="Nguyễn Văn An" style="background:var(--s2);border:1.5px solid var(--s3);border-radius:16px;padding:15px 16px;font-size:16px;color:var(--tx);outline:none;"></input>
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:8px;">
+                    <span style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);">{{ t.phone }}</span>
+                    <input value="{{ fPhone }}" onChange="{{ onFPhone }}" placeholder="09xx xxx xxx" style="background:var(--s2);border:1.5px solid var(--s3);border-radius:16px;padding:15px 16px;font-size:16px;color:var(--tx);outline:none;"></input>
+                  </label>
+                </div>
+                <sc-if value="{{ isDelivery }}" hint-placeholder-val="{{ true }}">
+                  <label style="display:flex;flex-direction:column;gap:8px;">
+                    <span style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);">{{ t.address }}</span>
+                    <input value="{{ fAddr }}" onChange="{{ onFAddr }}" placeholder="{{ t.addressPh }}" style="background:var(--s2);border:1.5px solid var(--s3);border-radius:16px;padding:15px 16px;font-size:16px;color:var(--tx);outline:none;"></input>
+                  </label>
+                </sc-if>
+                <sc-if value="{{ isPickup }}" hint-placeholder-val="{{ false }}">
+                  <div style="background:var(--s2);border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.5;color:var(--tx2);">{{ t.pickupNote }}</div>
+                </sc-if>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  <div style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);">{{ t.payMethods }}</div>
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;">
+                    <sc-for list="{{ payOpts }}" as="p" hint-placeholder-count="4">
+                      <button onClick="{{ p.onPick }}" style="cursor:pointer;font-family:inherit;text-align:left;padding:14px 16px;border-radius:18px;border:1.5px solid {{ p.bd }};background:{{ p.bg }};color:var(--tx);display:flex;flex-direction:column;gap:4px;">
+                        <span style="font-size:15px;font-weight:700;">{{ p.title }}</span>
+                        <span style="font-size:12px;color:var(--tx2);">{{ p.sub }}</span>
+                      </button>
+                    </sc-for>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div style="background:var(--s1);border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:12px;position:sticky;top:96px;">
+              <div style="font-size:20px;font-weight:800;">{{ t.summary }}</div>
+              <sc-for list="{{ cartSummary }}" as="r" hint-placeholder-count="3">
+                <div style="display:flex;justify-content:space-between;gap:12px;font-size:15px;"><span style="color:var(--tx2);">{{ r.k }}</span><span style="font-weight:700;">{{ r.v }}</span></div>
+              </sc-for>
+              <div style="height:1px;background:var(--s3);"></div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:15px;font-weight:600;">{{ t.total }}</span><span style="font-size:28px;font-weight:800;letter-spacing:-0.02em;">{{ cartGrand }}</span></div>
+              <button onClick="{{ placeOrder }}" style="border:0;cursor:pointer;font-family:inherit;margin-top:4px;padding:17px;border-radius:999px;font-size:16px;font-weight:700;background:{{ orderBtnBg }};color:{{ orderBtnFg }};">{{ t.placeOrder }}</button>
+              <div style="font-size:12px;color:var(--tx2);text-align:center;">{{ orderHint }}</div>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <!-- TRACK -->
+    <sc-if value="{{ isTrack }}" hint-placeholder-val="{{ false }}">
+      <div style="max-width:880px;margin:0 auto;padding:36px 24px 0;display:flex;flex-direction:column;gap:20px;animation:swIn .28s ease;">
+        <h1 style="margin:0;font-size:40px;font-weight:800;letter-spacing:-0.03em;">{{ t.myOrder }}</h1>
+        <sc-if value="{{ noOrder }}" hint-placeholder-val="{{ false }}">
+          <div style="background:var(--s1);border-radius:28px;padding:40px 24px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;">
+            <div style="font-size:18px;font-weight:700;">{{ t.noOrder }}</div>
+            <button onClick="{{ goMenu }}" style="border:0;cursor:pointer;font-family:inherit;padding:14px 24px;border-radius:999px;background:var(--inv);color:var(--oninv);font-size:15px;font-weight:700;">{{ t.orderOnline }}</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ hasOrder }}" hint-placeholder-val="{{ true }}">
+          <div style="background:var(--s1);border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:24px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+              <div style="display:flex;flex-direction:column;gap:4px;">
+                <div style="font-size:13px;color:var(--tx2);">{{ trackMeta }}</div>
+                <div style="font-size:26px;font-weight:800;letter-spacing:-0.02em;">{{ trackHead }}</div>
+              </div>
+              <div style="padding:8px 14px;border-radius:999px;background:var(--acs);color:var(--act);font-size:14px;font-weight:700;">{{ trackEta }}</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;">
+              <sc-for list="{{ trackSteps }}" as="st" hint-placeholder-count="4">
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  <div style="height:6px;border-radius:999px;background:{{ st.bar }};transition:background .4s ease;"></div>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:30px;height:30px;flex-shrink:0;border-radius:999px;background:{{ st.dotBg }};color:{{ st.dotFg }};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;transition:background .4s ease;">{{ st.mark }}</div>
+                    <div style="display:flex;flex-direction:column;gap:2px;">
+                      <div style="font-size:14px;font-weight:700;color:{{ st.fg }};">{{ st.label }}</div>
+                      <div style="font-size:12px;color:var(--tx2);">{{ st.sub }}</div>
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="height:1px;background:var(--s3);"></div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <sc-for list="{{ trackLines }}" as="l" hint-placeholder-count="3">
+                <div style="display:flex;justify-content:space-between;gap:12px;font-size:15px;"><span><b>{{ l.qty }}×</b> {{ l.name }}</span><span style="font-weight:700;">{{ l.total }}</span></div>
+              </sc-for>
+              <div style="display:flex;justify-content:space-between;gap:12px;font-size:17px;font-weight:800;padding-top:6px;"><span>{{ t.total }}</span><span>{{ trackTotal }}</span></div>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <footer style="max-width:1200px;margin:64px auto 0;padding:24px;border-top:1px solid var(--ln);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;color:var(--tx2);">
+      <span>© 2026 Servo</span>
+      <span>{{ t.footerHours }}</span>
+    </footer>
+  </sc-if>
+
+  <!-- ================= QR TABLE ORDERING ================= -->
+  <sc-if value="{{ isQr }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width:440px;margin:0 auto;min-height:calc(100vh - 57px);background:var(--bg);border-left:1px solid var(--ln);border-right:1px solid var(--ln);display:flex;flex-direction:column;position:relative;">
+      <div style="position:sticky;top:0;z-index:5;background:var(--bg);padding:16px 18px 12px;border-bottom:1px solid var(--ln);display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;">
+            <div style="font-size:20px;font-weight:800;letter-spacing:-0.01em;">Servo</div>
+            <div style="font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ qrWhere }}</div>
+          </div>
+          <div style="display:flex;gap:2px;padding:3px;background:var(--s1);border-radius:999px;">
+            <sc-for list="{{ langSeg }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.onPick }}" style="border:0;cursor:pointer;font-family:inherit;white-space:nowrap;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:700;background:{{ o.bg }};color:{{ o.fg }};">{{ o.label }}</button></sc-for>
+          </div>
+        </div>
+        <div style="display:flex;gap:2px;padding:3px;background:var(--s2);border-radius:999px;">
+          <sc-for list="{{ qrTabs }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.onPick }}" style="flex:1;white-space:nowrap;border:0;cursor:pointer;font-family:inherit;padding:11px;border-radius:999px;font-size:15px;font-weight:600;background:{{ o.bg }};color:{{ o.fg }};">{{ o.label }}</button></sc-for>
+        </div>
+      </div>
+
+      <sc-if value="{{ qrIsMenu }}" hint-placeholder-val="{{ true }}">
+        <div style="padding:14px 0 0;display:flex;flex-direction:column;gap:12px;flex:1;animation:swIn .28s ease;">
+          <div style="display:flex;gap:8px;overflow-x:auto;padding:0 18px 2px;">
+            <sc-for list="{{ qrChips }}" as="c" hint-placeholder-count="5">
+              <button onClick="{{ c.onPick }}" style="border:0;cursor:pointer;font-family:inherit;white-space:nowrap;padding:11px 18px;border-radius:999px;font-size:15px;font-weight:600;background:{{ c.bg }};color:{{ c.fg }};">{{ c.label }}</button>
+            </sc-for>
+          </div>
+          <div style="padding:0 14px 120px;display:flex;flex-direction:column;gap:10px;">
+            <sc-for list="{{ qrDishes }}" as="d" hint-placeholder-count="5">
+              <div style="display:flex;align-items:center;gap:14px;background:var(--s1);border-radius:18px;padding:12px 14px;opacity:{{ d.op }};">
+                <div style="width:64px;height:64px;flex-shrink:0;"><image-slot id="dish-{{ d.id }}" shape="rounded" radius="14" placeholder="{{ t.photo }}"></image-slot></div>
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;">
+                  <div style="font-size:16px;font-weight:600;">{{ d.name }}</div>
+                  <div style="font-size:12px;color:var(--tx2);">{{ d.sub }}</div>
+                  <div style="font-size:15px;font-weight:700;">{{ d.price }}</div>
+                </div>
+                <button onClick="{{ d.add }}" style="border:0;cursor:pointer;font-family:inherit;width:48px;height:48px;flex-shrink:0;border-radius:16px;background:{{ d.btnBg }};color:{{ d.btnFg }};font-size:{{ d.btnSize }};font-weight:800;">{{ d.btn }}</button>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <sc-if value="{{ qrBar }}" hint-placeholder-val="{{ false }}">
+          <div style="position:sticky;bottom:16px;padding:0 14px;margin-top:-104px;">
+            <button onClick="{{ openQrSheet }}" style="width:100%;border:0;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:22px;background:#3D4A99;color:#fff;box-shadow:var(--sh);text-align:left;animation:swPop .3s cubic-bezier(.2,.8,.2,1);">
+              <span style="width:34px;height:34px;border-radius:999px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0;">{{ qrCount }}</span>
+              <span style="flex:1;display:flex;flex-direction:column;gap:2px;"><span style="font-size:16px;font-weight:700;">{{ t.viewCart }}</span><span style="font-size:12px;color:#C9CFF3;">{{ t.qrCheck }}</span></span>
+              <span style="font-size:17px;font-weight:800;">{{ qrTotal }}</span>
+            </button>
+          </div>
+        </sc-if>
+      </sc-if>
+
+      <sc-if value="{{ qrIsStatus }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:16px 14px 24px;display:flex;flex-direction:column;gap:12px;flex:1;animation:swIn .28s ease;">
+          <sc-if value="{{ qrNoRounds }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:48px 16px;text-align:center;color:var(--tx2);font-size:15px;">{{ t.qrNone }}</div>
+          </sc-if>
+          <sc-for list="{{ qrRounds }}" as="r" hint-placeholder-count="1">
+            <div style="background:var(--s1);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;border:1.5px solid {{ r.bd }};">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                <div style="font-size:16px;font-weight:800;">{{ r.title }}</div>
+                <div style="padding:6px 12px;border-radius:999px;background:{{ r.chipBg }};color:{{ r.chipFg }};font-size:12px;font-weight:700;">{{ r.chip }}</div>
+              </div>
+              <sc-for list="{{ r.items }}" as="i" hint-placeholder-count="2">
+                <div style="display:flex;flex-direction:column;gap:2px;">
+                  <div style="font-size:15px;"><b>{{ i.qty }}×</b> {{ i.name }}</div>
+                  <div style="font-size:12px;color:var(--or);">{{ i.note }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+          <div style="margin-top:auto;background:var(--s1);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;"><span style="font-size:15px;color:var(--tx2);">{{ t.runningTotal }}</span><span style="font-size:24px;font-weight:800;">{{ qrBill }}</span></div>
+            <div style="display:flex;gap:10px;">
+              <button onClick="{{ callStaff }}" style="flex:1;border:0;cursor:pointer;font-family:inherit;padding:16px;border-radius:999px;background:var(--s2);color:var(--tx);font-size:15px;font-weight:700;">{{ t.callStaff }}</button>
+              <button onClick="{{ askBill }}" style="flex:1;border:0;cursor:pointer;font-family:inherit;padding:16px;border-radius:999px;background:var(--inv);color:var(--oninv);font-size:15px;font-weight:700;">{{ t.askBill }}</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{ qrSheetOpen }}" hint-placeholder-val="{{ false }}">
+      <div onClick="{{ closeQrSheet }}" style="position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;">
+        <div onClick="{{ stop }}" style="width:100%;max-width:440px;max-height:82vh;overflow:auto;background:var(--s1);border-radius:28px 28px 0 0;padding:10px 18px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;animation:swSheet .3s cubic-bezier(.2,.8,.2,1);">
+          <div style="width:40px;height:4px;border-radius:999px;background:var(--s3);margin:0 auto 4px;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;"><div style="font-size:22px;font-weight:700;">{{ t.cart }}</div><div style="font-size:13px;color:var(--tx2);">{{ qrWhere }}</div></div>
+          <sc-for list="{{ qrLines }}" as="l" hint-placeholder-count="2">
+            <div style="background:var(--s2);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;"><div style="font-size:16px;font-weight:600;">{{ l.name }}</div><div style="font-size:13px;color:var(--tx2);">{{ l.price }}</div></div>
+                <button onClick="{{ l.dec }}" style="border:0;cursor:pointer;font-family:inherit;width:42px;height:42px;border-radius:14px;background:var(--s3);color:var(--tx);font-size:18px;font-weight:700;">−</button>
+                <div style="min-width:24px;text-align:center;font-size:16px;font-weight:800;">{{ l.qty }}</div>
+                <button onClick="{{ l.inc }}" style="border:0;cursor:pointer;font-family:inherit;width:42px;height:42px;border-radius:14px;background:#3D4A99;color:#fff;font-size:18px;font-weight:700;">＋</button>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <sc-for list="{{ l.notes }}" as="n" hint-placeholder-count="5">
+                  <button onClick="{{ n.onPick }}" style="border:0;cursor:pointer;font-family:inherit;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600;background:{{ n.bg }};color:{{ n.fg }};">{{ n.label }}</button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;padding:4px 2px;"><span style="font-size:15px;color:var(--tx2);">{{ t.subtotal }}</span><span style="font-size:26px;font-weight:800;">{{ qrTotal }}</span></div>
+          <button onClick="{{ sendQr }}" style="border:0;cursor:pointer;font-family:inherit;padding:18px;border-radius:999px;background:var(--inv);color:var(--oninv);font-size:16px;font-weight:700;">{{ t.sendOrder }}</button>
+        </div>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <!-- ================= ADMIN ================= -->
+  <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;min-height:calc(100vh - 57px);">
+      <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+        <aside style="width:240px;flex-shrink:0;background:var(--sb);border-right:1px solid var(--ln);padding:22px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:calc(100vh - 57px);">
+          <div style="padding:0 8px;display:flex;flex-direction:column;gap:2px;">
+            <div style="font-size:22px;font-weight:800;letter-spacing:-0.02em;">Servo</div>
+            <div style="font-size:12px;color:var(--tx2);">{{ t.adminSub }}</div>
+          </div>
+          <nav style="display:flex;flex-direction:column;gap:4px;">
+            <sc-for list="{{ adminNav }}" as="n" hint-placeholder-count="5">
+              <button onClick="{{ n.onPick }}" style="border:0;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;background:{{ n.bg }};color:{{ n.fg }};font-size:15px;font-weight:600;text-align:left;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ n.d }}"></path></svg>
+                <span>{{ n.label }}</span>
+              </button>
+            </sc-for>
+          </nav>
+          <div style="margin-top:auto;background:var(--s1);border-radius:14px;padding:12px;display:flex;align-items:center;gap:10px;">
+            <div style="width:34px;height:34px;border-radius:999px;background:#8FA3F3;color:#000;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;">PH</div>
+            <div style="display:flex;flex-direction:column;gap:2px;"><div style="font-size:13px;font-weight:600;">Phạm Hà</div><div style="font-size:11px;color:var(--tx2);">{{ t.managerRole }}</div></div>
+          </div>
+        </aside>
+      </sc-if>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
+        <div style="padding:18px 24px;border-bottom:1px solid var(--ln);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+          <div style="display:flex;flex-direction:column;gap:4px;flex:1 1 260px;min-width:0;">
+            <div style="font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ adminTitle }}</div>
+            <div style="font-size:13px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ todayLabel }}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="display:flex;gap:2px;padding:3px;background:var(--s1);border-radius:999px;">
+              <sc-for list="{{ themeSeg }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.onPick }}" style="border:0;cursor:pointer;font-family:inherit;white-space:nowrap;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:700;background:{{ o.bg }};color:{{ o.fg }};">{{ o.label }}</button></sc-for>
+            </div>
+            <div style="display:flex;gap:2px;padding:3px;background:var(--s1);border-radius:999px;">
+              <sc-for list="{{ langSeg }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.onPick }}" style="border:0;cursor:pointer;font-family:inherit;white-space:nowrap;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:700;background:{{ o.bg }};color:{{ o.fg }};">{{ o.label }}</button></sc-for>
+            </div>
+          </div>
+        </div>
+        <sc-if value="{{ narrow }}" hint-placeholder-val="{{ false }}">
+          <nav style="display:flex;gap:6px;overflow-x:auto;padding:12px 16px;border-bottom:1px solid var(--ln);">
+            <sc-for list="{{ adminNav }}" as="n" hint-placeholder-count="5">
+              <button onClick="{{ n.onPick }}" style="border:0;cursor:pointer;font-family:inherit;white-space:nowrap;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:{{ n.bg }};color:{{ n.fg }};font-size:14px;font-weight:600;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ n.d }}"></path></svg>
+                <span>{{ n.label }}</span>
+              </button>
+            </sc-for>
+          </nav>
+        </sc-if>
+
+        <div style="padding:24px;display:flex;flex-direction:column;gap:16px;max-width:1320px;width:100%;box-sizing:border-box;">
+
+          <!-- Dashboard -->
+          <sc-if value="{{ aDash }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;gap:16px;animation:swIn .28s ease;">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+                <sc-for list="{{ dashStats }}" as="s" hint-placeholder-count="4">
+                  <div style="background:var(--s1);border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;">
+                    <div style="font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);">{{ s.label }}</div>
+                    <div style="font-size:28px;font-weight:800;letter-spacing:-0.02em;">{{ s.value }}</div>
+                    <div style="font-size:12px;font-weight:600;color:{{ s.dc }};">{{ s.delta }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px;">
+                <div style="background:var(--s1);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:16px;">
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;"><div style="font-size:17px;font-weight:700;">{{ t.revByHour }}</div><div style="font-size:12px;color:var(--tx2);">{{ t.unitM }}</div></div>
+                  <div style="display:flex;align-items:flex-end;gap:10px;height:180px;">
+                    <sc-for list="{{ hourBars }}" as="b" hint-placeholder-count="8">
+                      <div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;">
+                        <div style="font-size:11px;font-weight:700;color:var(--tx2);">{{ b.v }}</div>
+                        <div style="width:100%;height:{{ b.h }};background:{{ b.bg }};border-radius:8px 8px 4px 4px;transition:height .4s ease;"></div>
+                        <div style="font-size:11px;color:var(--tx2);">{{ b.l }}</div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+                <div style="background:var(--s1);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:12px;">
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;"><div style="font-size:17px;font-weight:700;">{{ t.liveOrders }}</div><div style="font-size:12px;color:var(--tx2);">{{ liveCount }}</div></div>
+                  <sc-for list="{{ liveOrders }}" as="o" hint-placeholder-count="5">
+                    <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--s2);border-radius:14px;">
+                      <div style="min-width:58px;font-size:15px;font-weight:800;">{{ o.where }}</div>
+                      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;"><div style="font-size:14px;font-weight:600;">{{ o.id }} · {{ o.count }}</div><div style="font-size:12px;color:var(--tx2);">{{ o.src }} · {{ o.time }}</div></div>
+                      <div style="padding:6px 12px;border-radius:999px;background:{{ o.chipBg }};color:{{ o.chipFg }};font-size:12px;font-weight:700;white-space:nowrap;">{{ o.chip }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="background:var(--s1);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px;">
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;"><div style="font-size:17px;font-weight:700;">{{ t.tableStatus }}</div><div style="font-size:13px;font-weight:700;color:var(--act);">{{ occLabel }}</div></div>
+                  <sc-for list="{{ tableBars }}" as="b" hint-placeholder-count="3">
+                    <div style="display:flex;flex-direction:column;gap:6px;">
+                      <div style="display:flex;justify-content:space-between;font-size:14px;"><span>{{ b.label }}</span><span style="font-weight:700;">{{ b.n }}</span></div>
+                      <div style="height:8px;border-radius:999px;background:var(--s2);overflow:hidden;"><div style="height:100%;width:{{ b.w }};background:{{ b.c }};border-radius:999px;transition:width .4s ease;"></div></div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="background:var(--s1);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:10px;">
+                  <div style="font-size:17px;font-weight:700;">{{ t.topDishes }}</div>
+                  <sc-for list="{{ dashTop }}" as="r" hint-placeholder-count="5">
+                    <div style="display:flex;align-items:center;gap:12px;padding:6px 0;">
+                      <div style="width:26px;height:26px;border-radius:8px;background:var(--acs);color:var(--act);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;">{{ r.rank }}</div>
+                      <div style="flex:1;font-size:15px;">{{ r.name }}</div>
+                      <div style="font-size:13px;color:var(--tx2);">{{ r.sold }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <!-- Reports -->
+          <sc-if value="{{ aReport }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:16px;animation:swIn .28s ease;">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+                <div style="display:flex;gap:2px;padding:3px;background:var(--s1);border-radius:999px;">
+                  <sc-for list="{{ rangeSeg }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.onPick }}" style="border:0;cursor:pointer;font-family:inherit;white-space:nowrap;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;background:{{ o.bg }};color:{{ o.fg }};">{{ o.label }}</button></sc-for>
+                </div>
+                <button onClick="{{ exportCsv }}" style="border:0;cursor:pointer;font-family:inherit;padding:12px 20px;border-radius:999px;background:var(--inv);color:var(--oninv);font-size:14px;font-weight:700;">{{ t.exportCsv }}</button>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+                <sc-for list="{{ repStats }}" as="s" hint-placeholder-count="3">
+                  <div style="background:var(--s1);border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;">
+                    <div style="font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);">{{ s.label }}</div>
+                    <div style="font-size:28px;font-weight:800;letter-spacing:-0.02em;">{{ s.value }}</div>
+                    <div style="font-size:12px;font-weight:600;color:{{ s.dc }};">{{ s.delta }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="background:var(--s1);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:16px;">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;"><div style="font-size:17px;font-weight:700;">{{ t.revenue }}</div><div style="font-size:12px;color:var(--tx2);">{{ t.unitM }}</div></div>
+                <div style="display:flex;align-items:flex-end;gap:{{ repGap }};height:220px;">
+                  <sc-for list="{{ repBars }}" as="b" hint-placeholder-count="7">
+                    <div style="flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;">
+                      <div style="width:100%;height:{{ b.h }};background:{{ b.bg }};border-radius:6px 6px 3px 3px;transition:height .4s ease;"></div>
+                      <div style="font-size:11px;color:var(--tx2);height:14px;white-space:nowrap;">{{ b.l }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;">
+                <div style="background:var(--s1);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px;">
+                  <div style="font-size:17px;font-weight:700;">{{ t.byCategory }}</div>
+                  <sc-for list="{{ catBars }}" as="b" hint-placeholder-count="5">
+                    <div style="display:flex;flex-direction:column;gap:6px;">
+                      <div style="display:flex;justify-content:space-between;font-size:14px;"><span>{{ b.label }}</span><span style="color:var(--tx2);">{{ b.val }} · <b style="color:var(--tx);">{{ b.pct }}</b></span></div>
+                      <div style="height:8px;border-radius:999px;background:var(--s2);overflow:hidden;"><div style="height:100%;width:{{ b.w }};background:#3D4A99;border-radius:999px;"></div></div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="background:var(--s1);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px;">
+                  <div style="font-size:17px;font-weight:700;">{{ t.byPayment }}</div>
+                  <sc-for list="{{ payBars }}" as="b" hint-placeholder-count="4">
+                    <div style="display:flex;flex-direction:column;gap:6px;">
+                      <div style="display:flex;justify-content:space-between;font-size:14px;"><span>{{ b.label }}</span><b>{{ b.pct }}</b></div>
+                      <div style="height:8px;border-radius:999px;background:var(--s2);overflow:hidden;"><div style="height:100%;width:{{ b.w }};background:#34C759;border-radius:999px;"></div></div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="background:var(--s1);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:6px;overflow-x:auto;">
+                <div style="font-size:17px;font-weight:700;padding-bottom:8px;">{{ t.topDishes }}</div>
+                <div style="min-width:520px;display:grid;grid-template-columns:40px minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--s3);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);">
+                  <span>#</span><span>{{ t.dish }}</span><span style="text-align:right;">{{ t.sold }}</span><span style="text-align:right;">{{ t.revenue }}</span>
+                </div>
+                <sc-for list="{{ repTop }}" as="r" hint-placeholder-count="5">
+                  <div style="min-width:520px;display:grid;grid-template-columns:40px minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--s2);font-size:15px;align-items:center;">
+                    <span style="font-weight:800;color:var(--tx2);">{{ r.rank }}</span><span style="font-weight:600;">{{ r.name }}</span><span style="text-align:right;">{{ r.sold }}</span><span style="text-align:right;font-weight:700;">{{ r.rev }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <!-- Menu management -->
+          <sc-if value="{{ aMenu }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:16px;animation:swIn .28s ease;">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+                <div style="display:flex;gap:8px;overflow-x:auto;max-width:100%;">
+                  <sc-for list="{{ amChips }}" as="c" hint-placeholder-count="6">
+                    <button onClick="{{ c.onPick }}" style="border:0;cursor:pointer;font-family:inherit;white-space:nowrap;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;background:{{ c.bg }};color:{{ c.fg }};">{{ c.label }}</button>
+                  </sc-for>
+                </div>
+                <button onClick="{{ addDish }}" style="border:0;cursor:pointer;font-family:inherit;padding:13px 20px;border-radius:999px;background:var(--inv);color:var(--oninv);font-size:15px;font-weight:700;white-space:nowrap;">＋ {{ t.addDish }}</button>
+              </div>
+              <div style="background:var(--s1);border-radius:22px;padding:8px 20px;overflow-x:auto;">
+                <div style="min-width:760px;display:grid;grid-template-columns:52px minmax(0,2.2fr) minmax(0,1.2fr) minmax(0,1fr) 130px 150px;gap:14px;padding:12px 0;border-bottom:1px solid var(--s3);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);align-items:center;">
+                  <span></span><span>{{ t.dish }}</span><span>{{ t.category }}</span><span>{{ t.price }}</span><span>{{ t.status }}</span><span></span>
+                </div>
+                <sc-for list="{{ amRows }}" as="r" hint-placeholder-count="8">
+                  <div style="min-width:760px;display:grid;grid-template-columns:52px minmax(0,2.2fr) minmax(0,1.2fr) minmax(0,1fr) 130px 150px;gap:14px;padding:12px 0;border-bottom:1px solid var(--s2);align-items:center;">
+                    <div style="width:52px;height:52px;"><image-slot id="dish-{{ r.id }}" shape="rounded" radius="12" placeholder="{{ t.photo }}"></image-slot></div>
+                    <div style="display:flex;flex-direction:column;gap:2px;min-width:0;"><span style="font-size:15px;font-weight:600;">{{ r.name }}</span><span style="font-size:12px;color:var(--tx2);">{{ r.en }}</span></div>
+                    <span style="font-size:14px;color:var(--tx2);">{{ r.cat }}</span>
+                    <span style="font-size:15px;font-weight:700;">{{ r.price }}</span>
+                    <button onClick="{{ r.toggle }}" style="border:0;cursor:pointer;font-family:inherit;justify-self:start;padding:8px 12px;border-radius:999px;background:{{ r.stBg }};color:{{ r.stFg }};font-size:13px;font-weight:700;">{{ r.stLabel }}</button>
+                    <div style="display:flex;gap:6px;justify-content:flex-end;">
+                      <button onClick="{{ r.edit }}" style="border:0;cursor:pointer;font-family:inherit;padding:9px 14px;border-radius:999px;background:var(--s2);color:var(--tx);font-size:13px;font-weight:600;">{{ t.edit }}</button>
+                      <button onClick="{{ r.del }}" style="border:0;cursor:pointer;font-family:inherit;padding:9px 14px;border-radius:999px;background:var(--rds);color:var(--rd);font-size:13px;font-weight:600;">{{ t.del }}</button>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <!-- Staff -->
+          <sc-if value="{{ aStaff }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:16px;animation:swIn .28s ease;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                <div style="font-size:15px;color:var(--tx2);">{{ staffCount }}</div>
+                <button onClick="{{ addStaff }}" style="border:0;cursor:pointer;font-family:inherit;padding:13px 20px;border-radius:999px;background:var(--inv);color:var(--oninv);font-size:15px;font-weight:700;">＋ {{ t.addStaff }}</button>
+              </div>
+              <div style="background:var(--s1);border-radius:22px;padding:8px 20px;overflow-x:auto;">
+                <div style="min-width:720px;display:grid;grid-template-columns:minmax(0,2fr) 120px minmax(0,1.2fr) minmax(0,1fr) 150px;gap:14px;padding:12px 0;border-bottom:1px solid var(--s3);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);">
+                  <span>{{ t.fullName }}</span><span>{{ t.role }}</span><span>{{ t.phone }}</span><span>{{ t.shift }}</span><span></span>
+                </div>
+                <sc-for list="{{ staffRows }}" as="r" hint-placeholder-count="4">
+                  <div style="min-width:720px;display:grid;grid-template-columns:minmax(0,2fr) 120px minmax(0,1.2fr) minmax(0,1fr) 150px;gap:14px;padding:12px 0;border-bottom:1px solid var(--s2);align-items:center;">
+                    <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                      <div style="width:40px;height:40px;flex-shrink:0;border-radius:999px;background:{{ r.avBg }};color:{{ r.avFg }};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;">{{ r.init }}</div>
+                      <span style="font-size:15px;font-weight:600;">{{ r.name }}</span>
+                    </div>
+                    <span style="justify-self:start;padding:6px 12px;border-radius:999px;background:{{ r.avBg }};color:{{ r.avFg }};font-size:12px;font-weight:700;">{{ r.role }}</span>
+                    <span style="font-size:14px;color:var(--tx2);">{{ r.phone }}</span>
+                    <span style="font-size:14px;">{{ r.shift }}</span>
+                    <div style="display:flex;gap:6px;justify-content:flex-end;">
+                      <button onClick="{{ r.edit }}" style="border:0;cursor:pointer;font-family:inherit;padding:9px 14px;border-radius:999px;background:var(--s2);color:var(--tx);font-size:13px;font-weight:600;">{{ t.edit }}</button>
+                      <button onClick="{{ r.del }}" style="border:0;cursor:pointer;font-family:inherit;padding:9px 14px;border-radius:999px;background:var(--rds);color:var(--rd);font-size:13px;font-weight:600;">{{ t.del }}</button>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <!-- Tables -->
+          <sc-if value="{{ aTables }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:16px;animation:swIn .28s ease;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                <div style="font-size:15px;color:var(--tx2);">{{ tableCount }}</div>
+                <button onClick="{{ addTable }}" style="border:0;cursor:pointer;font-family:inherit;padding:13px 20px;border-radius:999px;background:var(--inv);color:var(--oninv);font-size:15px;font-weight:700;">＋ {{ t.addTable }}</button>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;">
+                <sc-for list="{{ tableCards }}" as="c" hint-placeholder-count="6">
+                  <div style="background:var(--s1);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px;">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                      <div style="display:flex;flex-direction:column;gap:4px;"><div style="font-size:22px;font-weight:800;">{{ c.name }}</div><div style="font-size:13px;color:var(--tx2);">{{ c.meta }}</div></div>
+                      <div style="padding:6px 12px;border-radius:999px;background:{{ c.chipBg }};color:{{ c.chipFg }};font-size:12px;font-weight:700;">{{ c.chip }}</div>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                      <button onClick="{{ c.qr }}" style="flex:1;border:0;cursor:pointer;font-family:inherit;padding:10px;border-radius:999px;background:var(--acs);color:var(--act);font-size:13px;font-weight:700;">{{ t.qrCode }}</button>
+                      <button onClick="{{ c.edit }}" style="border:0;cursor:pointer;font-family:inherit;padding:10px 14px;border-radius:999px;background:var(--s2);color:var(--tx);font-size:13px;font-weight:600;">{{ t.edit }}</button>
+                      <button onClick="{{ c.del }}" style="border:0;cursor:pointer;font-family:inherit;padding:10px 14px;border-radius:999px;background:var(--rds);color:var(--rd);font-size:13px;font-weight:600;">{{ t.del }}</button>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+
+    <sc-if value="{{ modalOpen }}" hint-placeholder-val="{{ false }}">
+      <div onClick="{{ closeModal }}" style="position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;">
+        <div onClick="{{ stop }}" style="width:100%;max-width:500px;max-height:88vh;overflow:auto;background:var(--s1);border-radius:28px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px;box-shadow:var(--sh);animation:swPop .3s cubic-bezier(.2,.8,.2,1);">
+          <div style="font-size:22px;font-weight:800;">{{ modalTitle }}</div>
+          <sc-for list="{{ modalFields }}" as="f" hint-placeholder-count="4">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <span style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);">{{ f.label }}</span>
+              <sc-if value="{{ f.isText }}" hint-placeholder-val="{{ true }}">
+                <input value="{{ f.value }}" onChange="{{ f.onInput }}" style="background:var(--s2);border:1.5px solid var(--s3);border-radius:16px;padding:15px 16px;font-size:16px;color:var(--tx);outline:none;"></input>
+              </sc-if>
+              <sc-if value="{{ f.isChoice }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                  <sc-for list="{{ f.opts }}" as="o" hint-placeholder-count="3">
+                    <button onClick="{{ o.onPick }}" style="border:0;cursor:pointer;font-family:inherit;white-space:nowrap;padding:11px 16px;border-radius:999px;font-size:14px;font-weight:600;background:{{ o.bg }};color:{{ o.fg }};">{{ o.label }}</button>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+          <div style="display:flex;gap:10px;margin-top:4px;">
+            <button onClick="{{ closeModal }}" style="flex:1;cursor:pointer;font-family:inherit;padding:16px;border-radius:999px;border:1.5px solid var(--s3);background:transparent;color:var(--tx);font-size:15px;font-weight:700;">{{ t.cancel }}</button>
+            <button onClick="{{ saveModal }}" style="flex:2;border:0;cursor:pointer;font-family:inherit;padding:16px;border-radius:999px;background:var(--inv);color:var(--oninv);font-size:15px;font-weight:700;">{{ t.save }}</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ toastShow }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;z-index:60;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);">
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 18px 12px 12px;border-radius:20px;background:var(--s1);border:1.5px solid #34C759;box-shadow:var(--sh);animation:swPop .32s cubic-bezier(.2,.8,.2,1);">
+        <div style="width:32px;height:32px;flex-shrink:0;border-radius:999px;background:#34C759;color:#08240F;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;">✓</div>
+        <div style="font-size:15px;font-weight:600;">{{ toastMsg }}</div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;startSurface&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;site&quot;,&quot;options&quot;:[&quot;site&quot;,&quot;qr&quot;,&quot;admin&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Prototype&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dark&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Prototype&quot;}}">
+const THEMES = {
+  dark: { '--bg': '#000', '--bg2': '#08080A', '--sb': '#0E0E10', '--s1': '#1C1C1E', '--s2': '#2C2C2E', '--s3': '#3A3A3C', '--ln': '#1C1C1E', '--ln2': '#2C2C2E', '--tx': '#fff', '--tx2': '#98989F', '--tx3': '#7C7C82', '--inv': '#fff', '--oninv': '#000', '--acs': '#232A5C', '--act': '#B3C0FF', '--gr': '#34C759', '--grs': '#12301D', '--or': '#FF9F0A', '--ors': '#33240A', '--rd': '#FF6259', '--rds': '#3A2020', '--pk': '#FF4D8D', '--pks': '#331222', '--hero': 'radial-gradient(120% 90% at 80% 0%,#232A5C 0%,#000 65%)', '--sh': '0 24px 60px rgba(0,0,0,.6)' },
+  light: { '--bg': '#F2F2F7', '--bg2': '#E8E8ED', '--sb': '#FFFFFF', '--s1': '#FFFFFF', '--s2': '#EDEDF1', '--s3': '#D9D9DE', '--ln': '#E3E3E8', '--ln2': '#D1D1D6', '--tx': '#0A0A0A', '--tx2': '#5E5E66', '--tx3': '#8A8A92', '--inv': '#0A0A0A', '--oninv': '#fff', '--acs': '#E4E8FB', '--act': '#3D4A99', '--gr': '#1F8A3B', '--grs': '#DDF3E3', '--or': '#A85F00', '--ors': '#FCEBD2', '--rd': '#C9302A', '--rds': '#FBE1DF', '--pk': '#B8245C', '--pks': '#FADDE8', '--hero': 'radial-gradient(120% 90% at 80% 0%,#DCE1FA 0%,#F2F2F7 65%)', '--sh': '0 20px 50px rgba(20,20,40,.14)' }
+};
+const CATS = [
+  { vi: 'Khai vị', en: 'Starters' }, { vi: 'Món chính', en: 'Mains' },
+  { vi: 'Lẩu & Nướng', en: 'Hotpot & Grill' }, { vi: 'Đồ uống', en: 'Drinks' }, { vi: 'Tráng miệng', en: 'Desserts' }
+];
+const NOTES = [
+  { vi: 'Không cay', en: 'Not spicy' }, { vi: 'Ít đá', en: 'Less ice' }, { vi: 'Không hành', en: 'No onion' },
+  { vi: 'Thêm rau', en: 'Extra veggies' }, { vi: 'Mang ra trước', en: 'Serve first' }
+];
+const ZONES = [{ vi: 'Trong nhà', en: 'Indoor' }, { vi: 'Ngoài trời', en: 'Outdoor' }, { vi: 'Phòng VIP', en: 'VIP room' }];
+const SHIFTS = [{ vi: 'Ca sáng', en: 'Morning' }, { vi: 'Ca chiều', en: 'Afternoon' }, { vi: 'Ca tối', en: 'Evening' }, { vi: 'Toàn thời gian', en: 'Full time' }];
+const ROLES = {
+  waiter: { vi: 'Phục vụ', en: 'Waiter', bg: 'var(--acs)', fg: 'var(--act)' },
+  chef: { vi: 'Bếp', en: 'Chef', bg: 'var(--ors)', fg: 'var(--or)' },
+  manager: { vi: 'Quản lý', en: 'Manager', bg: 'var(--pks)', fg: 'var(--pk)' }
+};
+const PAYS = [
+  { vi: 'Thanh toán khi nhận', en: 'Pay on delivery', svi: 'Tiền mặt', sen: 'Cash' },
+  { vi: 'Chuyển khoản / QR', en: 'Bank transfer / QR', svi: 'Quét mã VietQR', sen: 'Scan VietQR' },
+  { vi: 'Thẻ', en: 'Card', svi: 'Visa, Mastercard, JCB', sen: 'Visa, Mastercard, JCB' },
+  { vi: 'Momo / ZaloPay', en: 'E-wallet', svi: 'Ví điện tử', sen: 'Mobile wallet' }
+];
+const ORDER_ST = {
+  pending: { vi: 'Đang chờ', en: 'Waiting', bg: 'var(--s3)', fg: 'var(--tx2)' },
+  cooking: { vi: 'Đang làm', en: 'Cooking', bg: 'var(--ors)', fg: 'var(--or)' },
+  ready: { vi: 'Sẵn sàng', en: 'Ready', bg: 'var(--grs)', fg: 'var(--gr)' },
+  served: { vi: 'Đã phục vụ', en: 'Served', bg: 'var(--grs)', fg: 'var(--gr)' }
+};
+const TABLE_ST = {
+  free: { vi: 'Trống', en: 'Free', bg: 'var(--grs)', fg: 'var(--gr)', c: '#34C759' },
+  serving: { vi: 'Đang phục vụ', en: 'Serving', bg: 'var(--ors)', fg: 'var(--or)', c: '#FF9F0A' },
+  billing: { vi: 'Chờ thanh toán', en: 'Awaiting bill', bg: 'var(--pks)', fg: 'var(--pk)', c: '#FF4D8D' }
+};
+const SLOTS = ['11:00', '11:30', '12:00', '12:30', '13:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30'];
+const FULL = ['12:00', '19:00'];
+const NAV_D = {
+  dash: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  report: 'M4 20h16M7 16v-5M12 16V6M17 16v-8',
+  menu: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7',
+  staff: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.2 3.2 0 010 6.2M18 14.2c1.8.7 3 2.6 3 4.8',
+  tables: 'M4 7h16v4H4zM7 11v8M17 11v8'
+};
+const TXT = {
+  tagline: ['Ẩm thực Việt', 'Vietnamese kitchen'],
+  home: ['Trang chủ', 'Home'], menu: ['Thực đơn', 'Menu'], bookTable: ['Đặt bàn', 'Book a table'], myOrder: ['Đơn của tôi', 'My order'],
+  cart: ['Giỏ hàng', 'Cart'], viewCart: ['Xem giỏ hàng', 'View cart'],
+  heroEyebrow: ['Ẩm thực Việt · Mở cửa 10:00 – 22:00', 'Vietnamese kitchen · Open 10:00 – 22:00'],
+  heroTitle: ['Bữa cơm Việt, nấu mới mỗi ngày.', 'Vietnamese home cooking, made fresh daily.'],
+  heroText: ['Đặt bàn trước hoặc gọi món mang về — bếp nhận đơn ngay, bạn theo dõi từng bước trên web.', 'Book ahead or order for takeaway — the kitchen gets it instantly and you follow every step online.'],
+  orderOnline: ['Gọi món mang về', 'Order takeaway'],
+  hours: ['Giờ mở cửa', 'Opening hours'], addr: ['Địa chỉ', 'Address'], hotline: ['Hotline', 'Hotline'],
+  featured: ['Món nổi bật', 'Signature dishes'], seeMenu: ['Xem thực đơn', 'See full menu'],
+  bandTitle: ['Đặt bàn cho tối nay', 'Book a table for tonight'],
+  bandText: ['Chọn giờ, số khách và khu vực — nhà hàng giữ bàn cho bạn 15 phút.', 'Pick a time, party size and seating — we hold your table for 15 minutes.'],
+  add: ['Thêm', 'Add'], soldOut: ['Hết hàng', 'Sold out'], photo: ['ẢNH', 'PHOTO'],
+  menuSub: ['Giá đã gồm VAT · Giao trong bán kính 5 km', 'Prices incl. VAT · Delivery within 5 km'],
+  all: ['Tất cả', 'All'],
+  bookSub: ['Chọn ngày, giờ và số khách', 'Choose a date, time and party size'],
+  date: ['Ngày', 'Date'], time: ['Giờ', 'Time'], guests: ['Số khách', 'Guests'], zone: ['Khu vực', 'Seating'],
+  fullName: ['Họ tên', 'Full name'], phone: ['Số điện thoại', 'Phone'], note: ['Ghi chú', 'Note'],
+  notePh: ['Sinh nhật, ghế em bé, dị ứng…', 'Birthday, high chair, allergies…'],
+  summary: ['Tóm tắt', 'Summary'], holdNote: ['Nhà hàng giữ bàn 15 phút. Xác nhận sẽ gửi qua SMS.', 'We hold the table for 15 minutes. Confirmation is sent by SMS.'],
+  confirmBook: ['Xác nhận đặt bàn', 'Confirm booking'], booked: ['Đã đặt bàn', 'Table booked'],
+  bookCode: ['Mã đặt bàn', 'Booking code'], bookAgain: ['Đặt bàn khác', 'Make another booking'],
+  checkout: ['Giỏ hàng & thanh toán', 'Cart & checkout'], cartEmpty: ['Giỏ hàng đang trống', 'Your cart is empty'],
+  yourItems: ['Món đã chọn', 'Your items'], delivery: ['Giao hàng', 'Delivery'], pickup: ['Tự đến lấy', 'Pickup'],
+  address: ['Địa chỉ giao', 'Delivery address'], addressPh: ['Số nhà, đường, phường, quận', 'Street, ward, district'],
+  pickupNote: ['Món sẵn sàng sau khoảng 20 phút. Đọc mã đơn tại quầy để nhận.', 'Ready in about 20 minutes. Show your order code at the counter.'],
+  payMethods: ['Phương thức thanh toán', 'Payment method'],
+  subtotal: ['Tạm tính', 'Subtotal'], fee: ['Phí giao hàng', 'Delivery fee'], vat: ['VAT 8%', 'VAT 8%'], total: ['Tổng cộng', 'Total'],
+  placeOrder: ['Đặt món', 'Place order'],
+  noOrder: ['Bạn chưa có đơn nào', 'You have no orders yet'],
+  footerHours: ['Mở cửa 10:00 – 22:00 hằng ngày', 'Open daily 10:00 – 22:00'],
+  qrCheck: ['Kiểm tra trước khi gửi bếp', 'Check before sending to kitchen'],
+  qrNone: ['Bạn chưa gọi món nào', 'Nothing ordered yet'], runningTotal: ['Tạm tính của bàn', 'Table total so far'],
+  callStaff: ['Gọi phục vụ', 'Call staff'], askBill: ['Yêu cầu thanh toán', 'Request bill'], sendOrder: ['Gửi order', 'Send order'],
+  adminSub: ['Quản trị nhà hàng', 'Restaurant admin'], managerRole: ['Quản lý · Ca tối', 'Manager · Evening'],
+  revByHour: ['Doanh thu theo giờ', 'Revenue by hour'], unitM: ['triệu đ', 'million ₫'], liveOrders: ['Đơn đang xử lý', 'Live orders'],
+  tableStatus: ['Tình trạng bàn', 'Table status'], topDishes: ['Món bán chạy', 'Best sellers'],
+  exportCsv: ['Xuất CSV', 'Export CSV'], revenue: ['Doanh thu', 'Revenue'], byCategory: ['Theo danh mục', 'By category'], byPayment: ['Theo phương thức thanh toán', 'By payment method'],
+  dish: ['Món', 'Dish'], sold: ['Đã bán', 'Sold'], category: ['Danh mục', 'Category'], price: ['Giá', 'Price'], status: ['Trạng thái', 'Status'],
+  addDish: ['Thêm món', 'Add dish'], addStaff: ['Thêm nhân viên', 'Add staff'], addTable: ['Thêm bàn', 'Add table'],
+  edit: ['Sửa', 'Edit'], del: ['Xóa', 'Delete'], cancel: ['Hủy', 'Cancel'], save: ['Lưu', 'Save'],
+  role: ['Phân quyền', 'Role'], shift: ['Ca làm', 'Shift'], qrCode: ['Mã QR gọi món', 'Ordering QR']
+};
+const NOW = new Date();
+const DOW_VI = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+const DOW_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const RANGE = {
+  today: { lvi: ['10h', '11h', '12h', '13h', '14h', '15h', '16h', '17h', '18h', '19h', '20h', '21h'], len: ['10a', '11a', '12p', '1p', '2p', '3p', '4p', '5p', '6p', '7p', '8p', '9p'], v: [0.6, 1.2, 2.8, 3.6, 2.1, 1.4, 1.9, 2.6, 2.8, 3.9, 3.4, 1.7], prev: 0.88, k: 1 },
+  '7d': { lvi: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'], len: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], v: [14.2, 16.8, 15.1, 19.4, 24.6, 28.3, 22.4], prev: 0.91, k: 5.8 },
+  '30d': { lvi: [], len: [], v: Array.from({ length: 30 }, (_, i) => +(15 + 5 * Math.sin(i / 1.15) + (i % 7 >= 4 ? 7 : 0) + i * 0.12).toFixed(1)), prev: 0.86, k: 24 }
+};
+const CAT_SHARE = [14, 38, 27, 15, 6];
+const PAY_SHARE = [{ vi: 'Tiền mặt', en: 'Cash', p: 22 }, { vi: 'Chuyển khoản / QR', en: 'Bank transfer / QR', p: 41 }, { vi: 'Thẻ', en: 'Card', p: 24 }, { vi: 'Ví điện tử', en: 'E-wallet', p: 13 }];
+const TOP = [{ id: 201, n: 38 }, { id: 204, n: 29 }, { id: 301, n: 24 }, { id: 302, n: 21 }, { id: 401, n: 64 }];
+const initials = n => n.split(' ').filter(Boolean).slice(-2).map(w => w[0]).join('').toUpperCase();
+const hhmm = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+
+class Component extends DCLogic {
+  state = {
+    surface: this.props.startSurface || 'site', theme: this.props.theme || 'dark', lang: 'vi', w: window.innerWidth,
+    page: 'home', cat: 'all', cart: [{ id: 201, qty: 1 }, { id: 401, qty: 2 }],
+    fulfil: 'delivery', pay: null, fName: '', fPhone: '', fAddr: '', order: null,
+    bDay: 0, bSlot: null, bSize: 2, bZone: 0, bName: '', bPhone: '', bNote: '', booked: null,
+    qrTab: 'menu', qrCat: 'Món chính', qrCart: [], qrSheet: false, qrRounds: [],
+    aPage: 'dash', range: '7d', amCat: 'all', modal: null, toast: null, seq: 1050,
+    orders: [
+      { id: 1042, where: 'B02', src: 'pos', items: 5, status: 'cooking', at: -14 },
+      { id: 1043, where: 'T01', src: 'pos', items: 3, status: 'pending', at: -4 },
+      { id: 1045, where: 'B05', src: 'pos', items: 2, status: 'ready', at: -18 },
+      { id: 1047, where: 'B03', src: 'qr', items: 4, status: 'cooking', at: -9 }
+    ],
+    tables: [
+      { id: 1, name: 'B01', seats: 2, zone: 0, status: 'free' }, { id: 2, name: 'B02', seats: 4, zone: 0, status: 'serving' },
+      { id: 3, name: 'B03', seats: 4, zone: 0, status: 'billing' }, { id: 4, name: 'B04', seats: 6, zone: 0, status: 'free' },
+      { id: 5, name: 'B05', seats: 2, zone: 0, status: 'serving' }, { id: 6, name: 'B06', seats: 8, zone: 0, status: 'free' },
+      { id: 7, name: 'T01', seats: 4, zone: 1, status: 'serving' }, { id: 8, name: 'T02', seats: 4, zone: 1, status: 'free' },
+      { id: 9, name: 'T03', seats: 6, zone: 1, status: 'billing' }, { id: 10, name: 'V01', seats: 10, zone: 2, status: 'free' }
+    ],
+    menu: [
+      { id: 101, name: 'Nem cuốn tôm thịt', en: 'Fresh spring rolls', price: 65000, cat: 0, stock: true },
+      { id: 102, name: 'Chả giò hải sản', en: 'Seafood spring rolls', price: 78000, cat: 0, stock: true },
+      { id: 103, name: 'Gỏi ngó sen tôm', en: 'Lotus stem salad', price: 95000, cat: 0, stock: false },
+      { id: 201, name: 'Bò lúc lắc', en: 'Shaking beef', price: 185000, cat: 1, stock: true },
+      { id: 202, name: 'Cá kho tộ', en: 'Clay pot fish', price: 155000, cat: 1, stock: true },
+      { id: 203, name: 'Cơm chiên cá mặn', en: 'Salted fish fried rice', price: 120000, cat: 1, stock: true },
+      { id: 204, name: 'Gà nướng lá chanh', en: 'Lime leaf grilled chicken', price: 210000, cat: 1, stock: true },
+      { id: 205, name: 'Canh chua cá bớp', en: 'Sour fish soup', price: 165000, cat: 1, stock: false },
+      { id: 301, name: 'Lẩu thái hải sản', en: 'Thai seafood hotpot', price: 350000, cat: 2, stock: true },
+      { id: 302, name: 'Sườn nướng mật ong', en: 'Honey grilled ribs', price: 245000, cat: 2, stock: true },
+      { id: 401, name: 'Trà đào cam sả', en: 'Peach lemongrass tea', price: 45000, cat: 3, stock: true },
+      { id: 402, name: 'Nước mía tắc', en: 'Sugarcane kumquat', price: 35000, cat: 3, stock: true },
+      { id: 403, name: 'Bia Saigon', en: 'Saigon beer', price: 28000, cat: 3, stock: true },
+      { id: 501, name: 'Chè khúc bạch', en: 'Panna cotta sweet soup', price: 45000, cat: 4, stock: true },
+      { id: 502, name: 'Kem dừa', en: 'Coconut ice cream', price: 55000, cat: 4, stock: true }
+    ],
+    staff: [
+      { id: 1, name: 'Nguyễn Thị Linh', role: 'waiter', phone: '0903 118 274', shift: 1 },
+      { id: 2, name: 'Trần Văn Khoa', role: 'waiter', phone: '0912 445 809', shift: 0 },
+      { id: 3, name: 'Lê Minh Tuấn', role: 'chef', phone: '0938 220 157', shift: 3 },
+      { id: 4, name: 'Phạm Hà', role: 'manager', phone: '0909 661 432', shift: 2 }
+    ]
+  };
+
+  componentDidMount() {
+    this.onResize = () => this.setState({ w: window.innerWidth });
+    window.addEventListener('resize', this.onResize);
+    this.timer = setInterval(() => this.tick(), 5000);
+  }
+  componentWillUnmount() {
+    window.removeEventListener('resize', this.onResize);
+    clearInterval(this.timer); clearTimeout(this.toastT);
+  }
+  tick() {
+    this.setState(s => {
+      const next = {};
+      if (s.order && s.order.step < 3) next.order = { ...s.order, step: s.order.step + 1, times: [...s.order.times, hhmm(new Date())] };
+      const flow = { pending: 'cooking', cooking: 'served' };
+      const r = s.qrRounds.find(x => flow[x.status]);
+      if (r) next.qrRounds = s.qrRounds.map(x => x === r ? { ...x, status: flow[x.status] } : x);
+      const o = s.orders.find(x => x.status === 'pending');
+      if (o) next.orders = s.orders.map(x => x === o ? { ...x, status: 'cooking' } : x);
+      return next;
+    });
+  }
+  toast(msg) {
+    clearTimeout(this.toastT);
+    this.setState({ toast: msg });
+    this.toastT = setTimeout(() => this.setState({ toast: null }), 3200);
+  }
+  setQty(key, id, d) {
+    this.setState(s => {
+      const list = s[key].slice(); const i = list.findIndex(l => l.id === id);
+      if (i < 0) { if (d > 0) list.push({ id, qty: d, notes: [] }); }
+      else { const q = list[i].qty + d; if (q <= 0) list.splice(i, 1); else list[i] = { ...list[i], qty: q }; }
+      return { [key]: list };
+    });
+  }
+
+  renderVals() {
+    const s = this.state, vi = s.lang === 'vi';
+    const L = (a, b) => vi ? a : b;
+    const money = n => vi ? n.toLocaleString('vi-VN') + 'đ' : n.toLocaleString('en-US') + ' ₫';
+    const t = {}; Object.keys(TXT).forEach(k => { t[k] = TXT[k][vi ? 0 : 1]; });
+    const set = o => () => this.setState(o);
+    const seg = (opts, cur, onPick, on = 'var(--inv)', onFg = 'var(--oninv)') => opts.map(o => ({
+      label: o.label, onPick: () => onPick(o.k),
+      bg: cur === o.k ? on : 'transparent', fg: cur === o.k ? onFg : 'var(--tx2)'
+    }));
+    const chip = (active) => ({ bg: active ? '#3D4A99' : 'var(--s2)', fg: active ? '#fff' : 'var(--tx2)' });
+    const dish = id => s.menu.find(m => m.id === id);
+    const dName = d => vi ? d.name : d.en, dSub = d => vi ? d.en : d.name;
+    const go = page => { this.setState({ page }); window.scrollTo({ top: 0 }); };
+
+    // cart (web)
+    const qtyOf = id => (s.cart.find(l => l.id === id) || {}).qty || 0;
+    const card = d => {
+      const q = qtyOf(d.id);
+      return { id: d.id, name: dName(d), sub: dSub(d), price: money(d.price), qty: q, has: q > 0 && d.stock, none: q === 0 && d.stock, out: !d.stock, op: d.stock ? 1 : 0.6,
+        add: () => this.setQty('cart', d.id, 1), inc: () => this.setQty('cart', d.id, 1), dec: () => this.setQty('cart', d.id, -1) };
+    };
+    const lines = s.cart.map(l => ({ ...l, d: dish(l.id) })).filter(l => l.d);
+    const cartCount = lines.reduce((a, l) => a + l.qty, 0);
+    const sub = lines.reduce((a, l) => a + l.qty * l.d.price, 0);
+    const fee = s.fulfil === 'delivery' && sub > 0 ? 25000 : 0;
+    const vat = Math.round(sub * 0.08);
+    const grand = sub + fee + vat;
+    const needAddr = s.fulfil === 'delivery';
+    const canOrder = cartCount > 0 && s.pay != null && s.fName.trim() && s.fPhone.trim() && (!needAddr || s.fAddr.trim());
+    const placeOrder = () => {
+      if (!canOrder) return;
+      const id = s.seq + 1;
+      this.setState(st => ({
+        seq: id, page: 'track', cart: [], pay: null,
+        order: { code: 'W' + id, mode: st.fulfil, step: 0, times: [hhmm(new Date())], items: lines.map(l => ({ id: l.id, qty: l.qty })), total: grand },
+        orders: [{ id, where: st.fulfil === 'delivery' ? L('Giao', 'Deliv.') : L('Lấy', 'Pickup'), src: 'web', items: cartCount, status: 'pending', at: 0 }, ...st.orders]
+      }));
+      window.scrollTo({ top: 0 });
+      this.toast(L('Đã đặt món · #W', 'Order placed · #W') + id);
+    };
+
+    // booking
+    const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(NOW); d.setDate(d.getDate() + i); return d; });
+    const dayLabel = d => vi ? `${DOW_VI[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}` : `${DOW_EN[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`;
+    const canBook = s.bSlot && s.bName.trim() && s.bPhone.trim();
+    const bookSummaryRows = [
+      { k: t.date, v: dayLabel(days[s.bDay]) }, { k: t.time, v: s.bSlot || '—' },
+      { k: t.guests, v: s.bSize + ' ' + L('khách', s.bSize > 1 ? 'guests' : 'guest') }, { k: t.zone, v: L(ZONES[s.bZone].vi, ZONES[s.bZone].en) }
+    ];
+
+    // track
+    const o = s.order;
+    const del = o && o.mode === 'delivery';
+    const stepLabels = [L('Đã nhận đơn', 'Order received'), L('Bếp đang nấu', 'Cooking'), del ? L('Đang giao', 'Out for delivery') : L('Sẵn sàng lấy', 'Ready for pickup'), del ? L('Đã giao', 'Delivered') : L('Đã lấy', 'Picked up')];
+    const trackSteps = o ? stepLabels.map((label, i) => {
+      const done = i < o.step || o.step === 3, cur = i === o.step && o.step < 3;
+      return { label, sub: o.times[i] || '—', mark: done ? '✓' : String(i + 1),
+        bar: done ? '#34C759' : cur ? '#3D4A99' : 'var(--s2)', dotBg: done ? '#34C759' : cur ? '#3D4A99' : 'var(--s2)',
+        dotFg: done ? '#08240F' : cur ? '#fff' : 'var(--tx2)', fg: done || cur ? 'var(--tx)' : 'var(--tx2)' };
+    }) : [];
+
+    // QR
+    const qrT = s.tables.find(x => x.name === 'B04') || s.tables[0];
+    const qrWhere = L('Bàn ', 'Table ') + qrT.name + ' · ' + L(ZONES[qrT.zone].vi, ZONES[qrT.zone].en);
+    const qrLinesRaw = s.qrCart.map(l => ({ ...l, d: dish(l.id) })).filter(l => l.d);
+    const qrCount = qrLinesRaw.reduce((a, l) => a + l.qty, 0);
+    const qrSub = qrLinesRaw.reduce((a, l) => a + l.qty * l.d.price, 0);
+    const qrBill = s.qrRounds.reduce((a, r) => a + r.total, 0);
+    const qrCatIdx = CATS.findIndex(c => c.vi === s.qrCat);
+    const sendQr = () => {
+      if (!qrCount) return;
+      const id = s.seq + 1;
+      this.setState(st => ({
+        seq: id, qrCart: [], qrSheet: false, qrTab: 'status',
+        qrRounds: [...st.qrRounds, { n: st.qrRounds.length + 1, at: hhmm(new Date()), status: 'pending', total: qrSub, items: qrLinesRaw.map(l => ({ id: l.id, qty: l.qty, notes: l.notes })) }],
+        orders: [{ id, where: qrT.name, src: 'qr', items: qrCount, status: 'pending', at: 0 }, ...st.orders],
+        tables: st.tables.map(x => x.id === qrT.id && x.status === 'free' ? { ...x, status: 'serving' } : x)
+      }));
+      this.toast(L('Đã gửi bếp · #', 'Sent to kitchen · #') + id);
+    };
+
+    // admin
+    const tblCount = st => s.tables.filter(x => x.status === st).length;
+    const occ = Math.round((s.tables.length - tblCount('free')) / s.tables.length * 100);
+    const R = RANGE[s.range];
+    const labels30 = Array.from({ length: 30 }, (_, i) => { const d = new Date(NOW); d.setDate(d.getDate() - 29 + i); return i % 5 === 4 ? (vi ? `${d.getDate()}/${d.getMonth() + 1}` : `${d.getMonth() + 1}/${d.getDate()}`) : ''; });
+    const rLabels = s.range === '30d' ? labels30 : (vi ? R.lvi : R.len);
+    const rMax = Math.max(...R.v);
+    const rTotal = R.v.reduce((a, b) => a + b, 0) * 1e6;
+    const rOrders = Math.round(rTotal / 438000);
+    const hourly = [1.2, 2.8, 3.6, 2.1, 1.4, 1.9, 2.6, 2.8];
+    const hMax = Math.max(...hourly);
+    const pctFmt = p => (p >= 0 ? '+' : '') + p + '%';
+    const delta = Math.round((1 / R.prev - 1) * 100);
+    const liveList = s.orders.filter(x => x.status !== 'served').slice(0, 6);
+    const srcLabel = x => x === 'web' ? 'Web' : x === 'qr' ? L('QR tại bàn', 'Table QR') : L('Phục vụ', 'Waiter');
+    const openModal = (type, data, isNew) => this.setState({ modal: { type, data: { ...data }, isNew } });
+    const mf = s.modal;
+    const upd = (k, v) => this.setState(st => ({ modal: { ...st.modal, data: { ...st.modal.data, [k]: v } } }));
+    const textF = (label, k) => ({ label, isText: true, isChoice: false, value: mf.data[k] == null ? '' : String(mf.data[k]), onInput: e => upd(k, e.target.value), opts: [] });
+    const choiceF = (label, k, opts) => ({ label, isText: false, isChoice: true, value: '', onInput: null,
+      opts: opts.map(op => ({ label: op.label, onPick: () => upd(k, op.v), ...chip(mf.data[k] === op.v) })) });
+    let modalFields = [], modalTitle = '';
+    if (mf) {
+      if (mf.type === 'dish') {
+        modalTitle = mf.isNew ? t.addDish : L('Sửa món', 'Edit dish');
+        modalFields = [textF(L('Tên món (VI)', 'Name (VI)'), 'name'), textF(L('Tên món (EN)', 'Name (EN)'), 'en'), textF(L('Giá (đ)', 'Price (₫)'), 'price'),
+          choiceF(t.category, 'cat', CATS.map((c, i) => ({ label: L(c.vi, c.en), v: i }))),
+          choiceF(t.status, 'stock', [{ label: L('Còn hàng', 'In stock'), v: true }, { label: t.soldOut, v: false }])];
+      } else if (mf.type === 'staff') {
+        modalTitle = mf.isNew ? t.addStaff : L('Sửa nhân viên', 'Edit staff');
+        modalFields = [textF(t.fullName, 'name'), textF(t.phone, 'phone'),
+          choiceF(t.role, 'role', Object.keys(ROLES).map(k => ({ label: L(ROLES[k].vi, ROLES[k].en), v: k }))),
+          choiceF(t.shift, 'shift', SHIFTS.map((x, i) => ({ label: L(x.vi, x.en), v: i })))];
+      } else {
+        modalTitle = mf.isNew ? t.addTable : L('Sửa bàn', 'Edit table');
+        modalFields = [textF(L('Số bàn', 'Table no.'), 'name'), textF(L('Sức chứa', 'Seats'), 'seats'),
+          choiceF(t.zone, 'zone', ZONES.map((z, i) => ({ label: L(z.vi, z.en), v: i })))];
+      }
+    }
+    const listKey = { dish: 'menu', staff: 'staff', table: 'tables' };
+    const saveModal = () => {
+      const m = s.modal, key = listKey[m.type], d = { ...m.data };
+      if (m.type === 'dish') d.price = parseInt(String(d.price).replace(/\D/g, ''), 10) || 0;
+      if (m.type === 'table') d.seats = parseInt(d.seats, 10) || 2;
+      if (!String(d.name || '').trim()) { this.toast(L('Vui lòng nhập tên', 'Please enter a name')); return; }
+      this.setState(st => ({ modal: null, [key]: m.isNew ? [...st[key], { ...d, id: Date.now() }] : st[key].map(x => x.id === d.id ? d : x) }));
+      this.toast(L('Đã lưu', 'Saved'));
+    };
+    const remove = (key, id, name) => { this.setState(st => ({ [key]: st[key].filter(x => x.id !== id) })); this.toast(L('Đã xóa ', 'Deleted ') + name); };
+    const aTitles = { dash: L('Tổng quan', 'Overview'), report: L('Báo cáo doanh thu', 'Revenue report'), menu: L('Quản lý thực đơn', 'Menu'), staff: L('Nhân sự', 'Staff'), tables: L('Bàn & mã QR', 'Tables & QR') };
+    const todayLabel = NOW.toLocaleDateString(vi ? 'vi-VN' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+    return {
+      t, themeStyle: THEMES[s.theme],
+      surfaceSeg: seg([{ k: 'site', label: L('Website khách hàng', 'Customer website') }, { k: 'qr', label: L('Gọi món QR tại bàn', 'Table QR ordering') }, { k: 'admin', label: L('Web quản trị', 'Admin web') }], s.surface, k => { this.setState({ surface: k, modal: null, qrSheet: false }); window.scrollTo({ top: 0 }); }),
+      themeSeg: seg([{ k: 'dark', label: L('Tối', 'Dark') }, { k: 'light', label: L('Sáng', 'Light') }], s.theme, k => this.setState({ theme: k })),
+      langSeg: seg([{ k: 'vi', label: 'VI' }, { k: 'en', label: 'EN' }], s.lang, k => this.setState({ lang: k })),
+      isSite: s.surface === 'site', isQr: s.surface === 'qr', isAdmin: s.surface === 'admin',
+      stop: e => e.stopPropagation(),
+
+      // site
+      siteNav: [{ k: 'home', label: t.home }, { k: 'menu', label: t.menu }, { k: 'book', label: t.bookTable }, { k: 'track', label: t.myOrder }]
+        .map(n => ({ label: n.label, onPick: () => go(n.k), bg: s.page === n.k ? 'var(--s2)' : 'transparent', fg: s.page === n.k ? 'var(--tx)' : 'var(--tx2)' })),
+      goHome: () => go('home'), goMenu: () => go('menu'), goBook: () => go('book'), goCart: () => go('cart'),
+      isHome: s.page === 'home', isMenu: s.page === 'menu', isBook: s.page === 'book', isCart: s.page === 'cart', isTrack: s.page === 'track',
+      infoItems: [{ label: t.hours, value: '10:00 – 22:00' }, { label: t.addr, value: L('Quận 1, TP. Hồ Chí Minh', 'District 1, Ho Chi Minh City') }, { label: t.hotline, value: '028 3822 0000' }],
+      featured: [201, 301, 204, 101].map(dish).filter(Boolean).map(card),
+      menuChips: [{ k: 'all', label: t.all }, ...CATS.map((c, i) => ({ k: i, label: L(c.vi, c.en) }))].map(c => ({ label: c.label, onPick: () => this.setState({ cat: c.k }), ...chip(s.cat === c.k) })),
+      menuDishes: s.menu.filter(d => s.cat === 'all' || d.cat === s.cat).map(card),
+      cartCount, cartSubtotal: money(sub), showCartBar: cartCount > 0,
+
+      bookDone: !!s.booked, bookForm: !s.booked, bookCode: s.booked || '',
+      bookSummaryLine: bookSummaryRows.map(r => r.v).join(' · '),
+      bookDays: days.map((d, i) => {
+        const on = s.bDay === i;
+        return { top: i === 0 ? L('Hôm nay', 'Today') : (vi ? DOW_VI : DOW_EN)[d.getDay()], date: vi ? `${d.getDate()}/${d.getMonth() + 1}` : `${d.getMonth() + 1}/${d.getDate()}`,
+          bg: on ? '#3D4A99' : 'var(--s2)', fg: on ? '#fff' : 'var(--tx)', bd: on ? '#4A58B5' : 'transparent', onPick: () => this.setState({ bDay: i }) };
+      }),
+      bookSlots: SLOTS.map(x => {
+        const full = FULL.includes(x) && s.bDay === 0, on = s.bSlot === x;
+        return { t: x, bg: on ? '#3D4A99' : 'transparent', fg: full ? 'var(--tx3)' : on ? '#fff' : 'var(--tx)', bd: on ? '#4A58B5' : 'var(--s3)', deco: full ? 'line-through' : 'none',
+          onPick: () => full ? this.toast(L('Khung giờ đã kín bàn', 'That time is fully booked')) : this.setState({ bSlot: x }) };
+      }),
+      bookSizeLabel: s.bSize + ' ' + L('khách', s.bSize > 1 ? 'guests' : 'guest'),
+      incSize: () => this.setState(st => ({ bSize: Math.min(20, st.bSize + 1) })), decSize: () => this.setState(st => ({ bSize: Math.max(1, st.bSize - 1) })),
+      bookZones: ZONES.map((z, i) => ({ label: L(z.vi, z.en), onPick: () => this.setState({ bZone: i }), ...chip(s.bZone === i) })),
+      bName: s.bName, bPhone: s.bPhone, bNote: s.bNote,
+      onBName: e => this.setState({ bName: e.target.value }), onBPhone: e => this.setState({ bPhone: e.target.value }), onBNote: e => this.setState({ bNote: e.target.value }),
+      bookSummary: bookSummaryRows,
+      bookBtnBg: canBook ? 'var(--inv)' : 'var(--s3)', bookBtnFg: canBook ? 'var(--oninv)' : 'var(--tx2)',
+      confirmBook: () => {
+        if (!canBook) { this.toast(L('Chọn giờ và nhập họ tên, số điện thoại', 'Pick a time and enter name & phone')); return; }
+        this.setState({ booked: 'DB' + (4800 + Math.floor(Math.random() * 199)) });
+      },
+      resetBook: () => this.setState({ booked: null, bSlot: null }),
+
+      cartEmpty: cartCount === 0, cartFull: cartCount > 0,
+      cartLines: lines.map(l => ({ id: l.id, name: dName(l.d), unit: money(l.d.price), qty: l.qty, total: money(l.qty * l.d.price),
+        inc: () => this.setQty('cart', l.id, 1), dec: () => this.setQty('cart', l.id, -1) })),
+      fulfilSeg: seg([{ k: 'delivery', label: t.delivery }, { k: 'pickup', label: t.pickup }], s.fulfil, k => this.setState({ fulfil: k })),
+      isDelivery: needAddr, isPickup: !needAddr,
+      fName: s.fName, fPhone: s.fPhone, fAddr: s.fAddr,
+      onFName: e => this.setState({ fName: e.target.value }), onFPhone: e => this.setState({ fPhone: e.target.value }), onFAddr: e => this.setState({ fAddr: e.target.value }),
+      payOpts: PAYS.map((p, i) => ({ title: L(i === 0 && !needAddr ? 'Thanh toán tại quầy' : p.vi, i === 0 && !needAddr ? 'Pay at counter' : p.en), sub: L(p.svi, p.sen),
+        bg: s.pay === i ? 'var(--acs)' : 'var(--s2)', bd: s.pay === i ? '#4A58B5' : 'transparent', onPick: () => this.setState({ pay: i }) })),
+      cartSummary: [{ k: t.subtotal, v: money(sub) }, ...(needAddr ? [{ k: t.fee, v: money(fee) }] : []), { k: t.vat, v: money(vat) }],
+      cartGrand: money(grand), placeOrder,
+      orderBtnBg: canOrder ? 'var(--inv)' : 'var(--s3)', orderBtnFg: canOrder ? 'var(--oninv)' : 'var(--tx2)',
+      orderHint: canOrder ? L('Bếp nhận đơn ngay sau khi đặt', 'The kitchen receives it right away') : L('Điền thông tin liên hệ và chọn phương thức thanh toán', 'Fill in contact details and pick a payment method'),
+
+      hasOrder: !!o, noOrder: !o,
+      trackHead: o ? L('Đơn #', 'Order #') + o.code : '',
+      trackMeta: o ? (del ? t.delivery : t.pickup) + ' · ' + o.times[0] : '',
+      trackEta: o ? (o.step === 3 ? L('Hoàn tất', 'Completed') : L('Dự kiến ', 'ETA ') + (del ? '35' : '20') + L(' phút', ' min')) : '',
+      trackSteps,
+      trackLines: o ? o.items.map(i => { const d = dish(i.id) || { name: '?', en: '?', price: 0 }; return { qty: i.qty, name: dName(d), total: money(i.qty * d.price) }; }) : [],
+      trackTotal: o ? money(o.total) : '',
+
+      // QR
+      qrWhere,
+      qrTabs: seg([{ k: 'menu', label: t.menu }, { k: 'status', label: L('Món đã gọi', 'My orders') + (s.qrRounds.length ? ` · ${s.qrRounds.length}` : '') }], s.qrTab, k => this.setState({ qrTab: k }), '#3D4A99', '#fff'),
+      qrIsMenu: s.qrTab === 'menu', qrIsStatus: s.qrTab === 'status',
+      qrChips: CATS.map(c => ({ label: L(c.vi, c.en), onPick: () => this.setState({ qrCat: c.vi }), ...chip(s.qrCat === c.vi) })),
+      qrDishes: s.menu.filter(d => d.cat === qrCatIdx).map(d => {
+        const q = (s.qrCart.find(l => l.id === d.id) || {}).qty || 0;
+        return { id: d.id, name: dName(d), sub: dSub(d), price: money(d.price), op: d.stock ? 1 : 0.55,
+          btn: !d.stock ? '✕' : q ? String(q) : '＋', btnSize: q ? '17px' : '22px',
+          btnBg: !d.stock ? 'var(--s2)' : q ? '#34C759' : '#3D4A99', btnFg: !d.stock ? 'var(--tx2)' : q ? '#08240F' : '#fff',
+          add: () => d.stock ? this.setQty('qrCart', d.id, 1) : this.toast(L('Món tạm hết', 'Temporarily unavailable')) };
+      }),
+      qrBar: qrCount > 0, qrCount, qrTotal: money(qrSub),
+      openQrSheet: set({ qrSheet: true }), closeQrSheet: set({ qrSheet: false }), qrSheetOpen: s.qrSheet,
+      qrLines: qrLinesRaw.map(l => ({ name: dName(l.d), price: money(l.d.price), qty: l.qty,
+        inc: () => this.setQty('qrCart', l.id, 1), dec: () => this.setQty('qrCart', l.id, -1),
+        notes: NOTES.map(n => {
+          const on = (l.notes || []).includes(n.vi);
+          return { label: L(n.vi, n.en), bg: on ? '#8A6D00' : 'var(--s3)', fg: on ? '#fff' : 'var(--tx2)',
+            onPick: () => this.setState(st => ({ qrCart: st.qrCart.map(x => x.id === l.id ? { ...x, notes: on ? x.notes.filter(v => v !== n.vi) : [...(x.notes || []), n.vi] } : x) })) };
+        }) })),
+      sendQr,
+      qrNoRounds: s.qrRounds.length === 0,
+      qrRounds: s.qrRounds.slice().reverse().map(r => {
+        const st = ORDER_ST[r.status];
+        return { title: L('Lượt ', 'Round ') + r.n + ' · ' + r.at, chip: L(st.vi, st.en), chipBg: st.bg, chipFg: st.fg,
+          bd: r.status === 'served' ? '#34C759' : r.status === 'cooking' ? '#FF9F0A' : 'var(--s2)',
+          items: r.items.map(i => { const d = dish(i.id) || { name: '?', en: '?' }; const notes = (i.notes || []).map(v => { const n = NOTES.find(x => x.vi === v); return n ? L(n.vi, n.en) : v; });
+            return { qty: i.qty, name: dName(d), note: notes.length ? L('Ghi chú: ', 'Note: ') + notes.join(', ') : '' }; }) };
+      }),
+      qrBill: money(Math.round(qrBill * 1.08)),
+      callStaff: () => this.toast(L('Đã báo phục vụ đến bàn ', 'A waiter is coming to table ') + qrT.name),
+      askBill: () => {
+        if (!s.qrRounds.length) { this.toast(L('Bàn chưa có món nào', 'Nothing ordered yet')); return; }
+        this.setState(st => ({ tables: st.tables.map(x => x.id === qrT.id ? { ...x, status: 'billing' } : x) }));
+        this.toast(L('Đã gửi yêu cầu thanh toán', 'Bill requested'));
+      },
+
+      // admin
+      wide: s.w >= 900, narrow: s.w < 900, todayLabel, adminTitle: aTitles[s.aPage],
+      adminNav: [{ k: 'dash', label: aTitles.dash }, { k: 'report', label: L('Báo cáo', 'Reports') }, { k: 'menu', label: t.menu }, { k: 'staff', label: aTitles.staff }, { k: 'tables', label: L('Bàn', 'Tables') }]
+        .map(n => ({ label: n.label, d: NAV_D[n.k], onPick: () => this.setState({ aPage: n.k }), bg: s.aPage === n.k ? 'var(--acs)' : 'transparent', fg: s.aPage === n.k ? 'var(--tx)' : 'var(--tx2)' })),
+      aDash: s.aPage === 'dash', aReport: s.aPage === 'report', aMenu: s.aPage === 'menu', aStaff: s.aPage === 'staff', aTables: s.aPage === 'tables',
+      dashStats: [
+        { label: L('Doanh thu hôm nay', 'Revenue today'), value: money(18420000), delta: L('+12% so với hôm qua', '+12% vs yesterday'), dc: 'var(--gr)' },
+        { label: L('Số đơn', 'Orders'), value: String(42 + s.orders.filter(x => x.at === 0).length), delta: L('TB ', 'Avg ') + money(438000) + L('/đơn', '/order'), dc: 'var(--tx2)' },
+        { label: L('Bàn đang dùng', 'Tables in use'), value: `${s.tables.length - tblCount('free')}/${s.tables.length}`, delta: occ + L('% công suất', '% occupancy'), dc: 'var(--act)' },
+        { label: L('Đơn trong bếp', 'In kitchen'), value: String(s.orders.filter(x => x.status === 'pending' || x.status === 'cooking').length), delta: L('1 đơn chờ > 15 phút', '1 order waiting > 15 min'), dc: 'var(--rd)' }
+      ],
+      hourBars: hourly.map((v, i) => ({ v: v.toFixed(1), l: (11 + i) + 'h', h: Math.round(v / hMax * 100) * 0.78 + '%', bg: v === hMax ? '#4A58B5' : '#3D4A99' })),
+      liveCount: liveList.length + ' ' + L('đơn', 'orders'),
+      liveOrders: liveList.map(x => { const st = ORDER_ST[x.status]; return { where: x.where, id: '#' + x.id, count: x.items + ' ' + L('món', 'items'), src: srcLabel(x.src),
+        time: x.at === 0 ? L('vừa xong', 'just now') : (-x.at) + L(' phút', ' min'), chip: L(st.vi, st.en), chipBg: st.bg, chipFg: st.fg }; }),
+      occLabel: occ + L('% đang dùng', '% in use'),
+      tableBars: Object.keys(TABLE_ST).map(k => ({ label: L(TABLE_ST[k].vi, TABLE_ST[k].en), n: tblCount(k), w: tblCount(k) / s.tables.length * 100 + '%', c: TABLE_ST[k].c })),
+      dashTop: TOP.map((x, i) => { const d = dish(x.id); return { rank: i + 1, name: d ? dName(d) : '', sold: x.n + ' ' + L('phần', 'sold') }; }),
+      rangeSeg: seg([{ k: 'today', label: L('Hôm nay', 'Today') }, { k: '7d', label: L('7 ngày', '7 days') }, { k: '30d', label: L('30 ngày', '30 days') }], s.range, k => this.setState({ range: k })),
+      exportCsv: () => this.toast(L('Đã xuất báo cáo CSV', 'CSV report exported')),
+      repStats: [
+        { label: t.revenue, value: money(Math.round(rTotal / 1000) * 1000), delta: pctFmt(delta) + L(' so với kỳ trước', ' vs previous period'), dc: 'var(--gr)' },
+        { label: L('Số đơn', 'Orders'), value: rOrders.toLocaleString(vi ? 'vi-VN' : 'en-US'), delta: pctFmt(delta - 3) + L(' so với kỳ trước', ' vs previous period'), dc: 'var(--gr)' },
+        { label: L('Giá trị TB/đơn', 'Avg. order value'), value: money(438000), delta: '+3%' + L(' so với kỳ trước', ' vs previous period'), dc: 'var(--gr)' }
+      ],
+      repGap: s.range === '30d' ? '4px' : '10px',
+      repBars: R.v.map((v, i) => ({ h: Math.round(v / rMax * 100) * 0.88 + '%', l: rLabels[i] || '', bg: v === rMax ? '#4A58B5' : '#3D4A99' })),
+      catBars: CATS.map((c, i) => ({ label: L(c.vi, c.en), pct: CAT_SHARE[i] + '%', w: CAT_SHARE[i] / 38 * 100 + '%', val: money(Math.round(rTotal * CAT_SHARE[i] / 100 / 1000) * 1000) })),
+      payBars: PAY_SHARE.map(p => ({ label: L(p.vi, p.en), pct: p.p + '%', w: p.p / 41 * 100 + '%' })),
+      repTop: TOP.map((x, i) => { const d = dish(x.id) || { price: 0, name: '', en: '' }; const n = Math.round(x.n * R.k); return { rank: i + 1, name: dName(d), sold: n.toLocaleString(vi ? 'vi-VN' : 'en-US'), rev: money(n * d.price) }; }),
+      amChips: [{ k: 'all', label: t.all }, ...CATS.map((c, i) => ({ k: i, label: L(c.vi, c.en) }))].map(c => ({ label: c.label, onPick: () => this.setState({ amCat: c.k }), ...chip(s.amCat === c.k) })),
+      addDish: () => openModal('dish', { name: '', en: '', price: '', cat: s.amCat === 'all' ? 1 : s.amCat, stock: true }, true),
+      amRows: s.menu.filter(d => s.amCat === 'all' || d.cat === s.amCat).map(d => ({ id: d.id, name: d.name, en: d.en, cat: L(CATS[d.cat].vi, CATS[d.cat].en), price: money(d.price),
+        stLabel: d.stock ? L('Còn hàng', 'In stock') : t.soldOut, stBg: d.stock ? 'var(--grs)' : 'var(--rds)', stFg: d.stock ? 'var(--gr)' : 'var(--rd)',
+        toggle: () => this.setState(st => ({ menu: st.menu.map(x => x.id === d.id ? { ...x, stock: !x.stock } : x) })),
+        edit: () => openModal('dish', d, false), del: () => remove('menu', d.id, d.name) })),
+      staffCount: s.staff.length + ' ' + L('nhân viên', 'staff members'),
+      addStaff: () => openModal('staff', { name: '', phone: '', role: 'waiter', shift: 0 }, true),
+      staffRows: s.staff.map(p => ({ init: initials(p.name), name: p.name, role: L(ROLES[p.role].vi, ROLES[p.role].en), avBg: ROLES[p.role].bg, avFg: ROLES[p.role].fg,
+        phone: p.phone, shift: L(SHIFTS[p.shift].vi, SHIFTS[p.shift].en), edit: () => openModal('staff', p, false), del: () => remove('staff', p.id, p.name) })),
+      tableCount: s.tables.length + ' ' + L('bàn', 'tables') + ' · ' + s.tables.reduce((a, x) => a + x.seats, 0) + ' ' + L('chỗ ngồi', 'seats'),
+      addTable: () => openModal('table', { name: '', seats: 4, zone: 0, status: 'free' }, true),
+      tableCards: s.tables.map(x => { const st = TABLE_ST[x.status]; return { name: x.name, meta: L(ZONES[x.zone].vi, ZONES[x.zone].en) + ' · ' + x.seats + ' ' + L('chỗ', 'seats'),
+        chip: L(st.vi, st.en), chipBg: st.bg, chipFg: st.fg,
+        qr: () => this.toast(L('Đã tải mã QR bàn ', 'Downloaded QR for table ') + x.name),
+        edit: () => openModal('table', x, false), del: () => remove('tables', x.id, x.name) }; }),
+      modalOpen: !!mf, modalTitle, modalFields, saveModal, closeModal: set({ modal: null }),
+
+      toastShow: !!s.toast, toastMsg: s.toast || ''
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+design/
+**/dist/
+**/.next/
+**/coverage/
+**/generated/
+packages/api-client/src/gen/
+apps/api/openapi.json
+apps/web/src/styles/tokens.css
