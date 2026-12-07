@@ -1,0 +1,680 @@
+{
+  "common": {
+    "appName": "Servo",
+    "tagline": "Vietnamese kitchen",
+    "photo": "PHOTO",
+    "add": "Add",
+    "soldOut": "Sold out",
+    "inStock": "In stock",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "close": "Close",
+    "back": "Back",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "loadMore": "Load more",
+    "undo": "Undo",
+    "search": "Search",
+    "searchPlaceholder": "Search by name…",
+    "all": "All",
+    "confirm": "Confirm",
+    "submit": "Submit",
+    "required": "Required",
+    "optional": "Optional",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "quantity": "Quantity",
+    "skipToContent": "Skip to main content",
+    "justNow": "just now",
+    "minutes": "{count} min",
+    "items": "{count, plural, one {# item} other {# items}}",
+    "guests": "{count, plural, one {# guest} other {# guests}}",
+    "seats": "{count, plural, one {# seat} other {# seats}}",
+    "saved": "Saved",
+    "deleted": "Deleted {name}",
+    "noData": "No data yet",
+    "sortAscending": "Sort ascending",
+    "sortDescending": "Sort descending",
+    "uploadImage": "Upload image",
+    "changeImage": "Change image",
+    "removeImage": "Remove image",
+    "uploading": "Uploading…",
+    "uploadHint": "JPG, PNG, WebP or AVIF · up to 5 MB",
+    "theme": {
+      "label": "Theme",
+      "dark": "Dark",
+      "light": "Light"
+    },
+    "language": {
+      "label": "Language",
+      "vi": "VI",
+      "en": "EN"
+    }
+  },
+  "enums": {
+    "orderStatus": {
+      "PENDING": "Waiting",
+      "COOKING": "Cooking",
+      "READY": "Ready",
+      "SERVED": "Served",
+      "CANCELLED": "Cancelled"
+    },
+    "tableStatus": {
+      "FREE": "Free",
+      "SERVING": "Serving",
+      "BILLING": "Awaiting bill"
+    },
+    "zone": {
+      "INDOOR": "Indoor",
+      "OUTDOOR": "Outdoor",
+      "VIP": "VIP room"
+    },
+    "shift": {
+      "MORNING": "Morning",
+      "AFTERNOON": "Afternoon",
+      "EVENING": "Evening",
+      "FULL_TIME": "Full time"
+    },
+    "role": {
+      "CUSTOMER": "Customer",
+      "WAITER": "Waiter",
+      "CHEF": "Chef",
+      "MANAGER": "Manager",
+      "ADMIN": "Administrator"
+    },
+    "paymentMethod": {
+      "CASH": "Cash",
+      "BANK_QR": "Bank transfer / QR",
+      "CARD": "Card",
+      "EWALLET": "E-wallet"
+    },
+    "paymentStatus": {
+      "UNPAID": "Unpaid",
+      "PAID": "Paid"
+    },
+    "fulfilment": {
+      "DINE_IN": "Dine-in",
+      "DELIVERY": "Delivery",
+      "PICKUP": "Pickup"
+    },
+    "orderSource": {
+      "POS": "Waiter",
+      "QR": "Table QR",
+      "WEB": "Web"
+    },
+    "reservationStatus": {
+      "CONFIRMED": "Confirmed",
+      "CANCELLED": "Cancelled",
+      "SEATED": "Seated",
+      "NO_SHOW": "No-show"
+    }
+  },
+  "nav": {
+    "main": "Main navigation",
+    "home": "Home",
+    "menu": "Menu",
+    "book": "Book a table",
+    "myOrders": "My order",
+    "cart": "Cart",
+    "cartWithCount": "Cart, {count, plural, one {# item} other {# items}}",
+    "account": "Account",
+    "notifications": "Notifications",
+    "admin": "Admin",
+    "login": "Sign in",
+    "logout": "Sign out",
+    "register": "Sign up"
+  },
+  "site": {
+    "copyright": "© {year} Servo",
+    "footerHours": "Open daily {open} – {close}"
+  },
+  "home": {
+    "metaTitle": "Servo — Vietnamese home cooking, made fresh daily",
+    "metaDescription": "Book ahead or order for takeaway — the kitchen gets it instantly and you follow every step online.",
+    "heroEyebrow": "Vietnamese kitchen · Open {open} – {close}",
+    "heroTitle": "Vietnamese home cooking, made fresh daily.",
+    "heroText": "Book ahead or order for takeaway — the kitchen gets it instantly and you follow every step online.",
+    "heroImageAlt": "Restaurant interior and signature dish",
+    "bookTable": "Book a table",
+    "orderOnline": "Order takeaway",
+    "hours": "Opening hours",
+    "address": "Address",
+    "hotline": "Hotline",
+    "featured": "Signature dishes",
+    "seeMenu": "See full menu",
+    "bandTitle": "Book a table for tonight",
+    "bandText": "Pick a time, party size and seating — we hold your table for {minutes} minutes."
+  },
+  "menu": {
+    "metaTitle": "Menu",
+    "metaDescription": "Servo's Vietnamese menu — prices include VAT, delivery within {km} km.",
+    "title": "Menu",
+    "subtitle": "Prices incl. VAT · Delivery within {km} km",
+    "categories": "Categories",
+    "viewCart": "View cart",
+    "empty": "No dishes in this category yet",
+    "unavailable": "Temporarily unavailable"
+  },
+  "book": {
+    "metaTitle": "Book a table",
+    "metaDescription": "Choose a date, time and party size — Servo holds your table.",
+    "title": "Book a table",
+    "subtitle": "Choose a date, time and party size",
+    "date": "Date",
+    "today": "Today",
+    "time": "Time",
+    "slotFullLabel": "{time} (fully booked)",
+    "guests": "Guests",
+    "guestCount": "{count, plural, one {# guest} other {# guests}}",
+    "zone": "Seating",
+    "fullName": "Full name",
+    "namePlaceholder": "Nguyen Van An",
+    "phone": "Phone",
+    "phonePlaceholder": "09xx xxx xxx",
+    "email": "Email (for confirmation)",
+    "note": "Note",
+    "notePlaceholder": "Birthday, high chair, allergies…",
+    "summary": "Summary",
+    "holdNote": "We hold the table for {minutes} minutes. Confirmation is sent by SMS.",
+    "confirm": "Confirm booking",
+    "booked": "Table booked",
+    "code": "Booking code",
+    "again": "Make another booking",
+    "slotFull": "That time is fully booked",
+    "missingFields": "Pick a time and enter name & phone",
+    "loadingSlots": "Checking availability…"
+  },
+  "cart": {
+    "metaTitle": "Cart & checkout",
+    "title": "Cart & checkout",
+    "empty": "Your cart is empty",
+    "seeMenu": "See full menu",
+    "yourItems": "Your items",
+    "remove": "Remove {name} from cart",
+    "fulfilment": "Fulfilment",
+    "delivery": "Delivery",
+    "pickup": "Pickup",
+    "fullName": "Full name",
+    "namePlaceholder": "Nguyen Van An",
+    "phone": "Phone",
+    "phonePlaceholder": "09xx xxx xxx",
+    "email": "Email (for the receipt)",
+    "address": "Delivery address",
+    "addressPlaceholder": "Street, ward, district",
+    "pickupNote": "Ready in about {minutes} minutes. Show your order code at the counter.",
+    "payMethods": "Payment method",
+    "payOptions": {
+      "CASH": {
+        "title": "Pay on delivery",
+        "titlePickup": "Pay at counter",
+        "sub": "Cash"
+      },
+      "BANK_QR": {
+        "title": "Bank transfer / QR",
+        "titlePickup": "Bank transfer / QR",
+        "sub": "Scan VietQR"
+      },
+      "CARD": {
+        "title": "Card",
+        "titlePickup": "Card",
+        "sub": "Visa, Mastercard, JCB"
+      },
+      "EWALLET": {
+        "title": "E-wallet",
+        "titlePickup": "E-wallet",
+        "sub": "Mobile wallet"
+      }
+    },
+    "summary": "Summary",
+    "subtotal": "Subtotal",
+    "deliveryFee": "Delivery fee",
+    "vat": "VAT {rate}%",
+    "total": "Total",
+    "placeOrder": "Place order",
+    "placing": "Placing order…",
+    "hintReady": "The kitchen receives it right away",
+    "hintMissing": "Fill in contact details and pick a payment method",
+    "placed": "Order placed · #{code}",
+    "priceChanged": "Some items have changed, please review your cart"
+  },
+  "orders": {
+    "metaTitle": "My orders",
+    "title": "My order",
+    "empty": "You have no orders yet",
+    "orderOnline": "Order takeaway",
+    "latest": "Latest order",
+    "history": "Previous orders",
+    "view": "View order",
+    "orderCode": "Order #{code}",
+    "placedAt": "Placed at {time}",
+    "signInHint": "Sign in to see your order history on every device."
+  },
+  "track": {
+    "metaTitle": "Track order #{code}",
+    "head": "Order #{code}",
+    "meta": "{fulfilment} · {time}",
+    "eta": "ETA {minutes} min",
+    "completed": "Completed",
+    "cancelled": "Order cancelled",
+    "steps": {
+      "received": "Order received",
+      "cooking": "Cooking",
+      "outForDelivery": "Out for delivery",
+      "readyForPickup": "Ready for pickup",
+      "delivered": "Delivered",
+      "pickedUp": "Picked up"
+    },
+    "progress": "Order progress",
+    "total": "Total",
+    "notFound": "Order not found or the link has expired",
+    "live": "Live updates"
+  },
+  "qr": {
+    "metaTitle": "Order at table {table}",
+    "where": "Table {table} · {zone}",
+    "tabMenu": "Menu",
+    "tabOrders": "My orders",
+    "tabOrdersCount": "My orders · {count}",
+    "viewCart": "View cart",
+    "check": "Check before sending to kitchen",
+    "cart": "Cart",
+    "subtotal": "Subtotal",
+    "send": "Send order",
+    "sending": "Sending…",
+    "sent": "Sent to kitchen · #{code}",
+    "none": "Nothing ordered yet",
+    "round": "Round {round} · {time}",
+    "note": "Note: {notes}",
+    "quickNotes": "Quick notes",
+    "runningTotal": "Table total so far",
+    "callStaff": "Call staff",
+    "askBill": "Request bill",
+    "staffComing": "A waiter is coming to table {table}",
+    "billRequested": "Bill requested",
+    "nothingOrdered": "Nothing ordered yet",
+    "unavailable": "Temporarily unavailable",
+    "invalidTable": "This QR code is invalid or has been replaced. Please ask a member of staff."
+  },
+  "auth": {
+    "login": {
+      "metaTitle": "Sign in",
+      "title": "Sign in",
+      "subtitle": "Track your orders and manage the restaurant",
+      "email": "Email",
+      "emailPlaceholder": "you@email.com",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "forgot": "Forgot password?",
+      "noAccount": "No account yet?",
+      "register": "Sign up",
+      "sessionExpired": "Your session has expired, please sign in again"
+    },
+    "register": {
+      "metaTitle": "Sign up",
+      "title": "Create an account",
+      "subtitle": "Keep your order history and get notifications",
+      "name": "Full name",
+      "namePlaceholder": "Nguyen Van An",
+      "email": "Email",
+      "phone": "Phone",
+      "phonePlaceholder": "09xx xxx xxx",
+      "password": "Password",
+      "passwordHint": "At least 8 characters, with letters and numbers",
+      "submit": "Sign up",
+      "submitting": "Creating account…",
+      "hasAccount": "Already have an account?",
+      "login": "Sign in",
+      "success": "Account created. Check your email to verify it."
+    },
+    "forgot": {
+      "metaTitle": "Forgot password",
+      "title": "Forgot password",
+      "subtitle": "Enter your email and we will send you a reset link",
+      "email": "Email",
+      "submit": "Send link",
+      "submitting": "Sending…",
+      "sent": "If the email exists, a reset link has been sent. It is valid for 1 hour.",
+      "backToLogin": "Back to sign in"
+    },
+    "reset": {
+      "metaTitle": "Reset password",
+      "title": "Reset password",
+      "inviteTitle": "Set your password",
+      "subtitle": "Choose a new password for your account",
+      "inviteSubtitle": "Welcome to Servo! Set a password to get started.",
+      "password": "New password",
+      "confirm": "Repeat password",
+      "mismatch": "Passwords do not match",
+      "submit": "Save password",
+      "submitting": "Saving…",
+      "success": "Password set. You can sign in now.",
+      "missingToken": "This link is invalid. Please request a new one.",
+      "requestNew": "Request a new link"
+    },
+    "verify": {
+      "metaTitle": "Verify email",
+      "title": "Verify email",
+      "verifying": "Verifying your email…",
+      "success": "Your email is verified. Thank you!",
+      "failed": "This verification link is invalid or has expired.",
+      "resendTitle": "Resend verification email",
+      "resend": "Resend",
+      "resent": "Verification email sent again",
+      "continue": "Continue"
+    },
+    "userMenu": {
+      "label": "{name}'s account",
+      "account": "Account",
+      "notifications": "Notifications",
+      "admin": "Admin",
+      "kitchen": "Kitchen display",
+      "logout": "Sign out",
+      "loggedOut": "Signed out"
+    }
+  },
+  "account": {
+    "metaTitle": "Account",
+    "title": "Account",
+    "profile": {
+      "title": "Profile",
+      "name": "Full name",
+      "email": "Email",
+      "phone": "Phone",
+      "language": "Notification language",
+      "emailUnverified": "Email not verified",
+      "resendVerification": "Resend verification email",
+      "save": "Save profile",
+      "saved": "Profile saved"
+    },
+    "password": {
+      "title": "Change password",
+      "current": "Current password",
+      "new": "New password",
+      "submit": "Change password",
+      "changed": "Password changed. Your other sessions were signed out."
+    },
+    "sessions": {
+      "title": "Sessions",
+      "current": "This session",
+      "unknownDevice": "Unknown device",
+      "lastUsed": "Active {time}",
+      "revoke": "Sign out",
+      "revoked": "Session signed out"
+    },
+    "notificationPrefs": {
+      "title": "Notification settings",
+      "description": "Choose which notifications you get and where",
+      "type": "Notification",
+      "channels": {
+        "IN_APP": "In-app",
+        "EMAIL": "Email",
+        "PUSH": "Push"
+      },
+      "saved": "Notification settings saved",
+      "push": {
+        "title": "Browser push notifications",
+        "enable": "Enable push notifications",
+        "disable": "Disable push notifications",
+        "enabled": "Push notifications enabled on this device",
+        "disabled": "Push notifications disabled",
+        "denied": "Your browser is blocking notifications. Allow them in the site settings.",
+        "unsupported": "This browser does not support push notifications",
+        "unavailable": "Push notifications are not enabled on the server"
+      }
+    }
+  },
+  "notifications": {
+    "metaTitle": "Notifications",
+    "title": "Notifications",
+    "empty": "You have no notifications yet",
+    "markAll": "Mark all as read",
+    "markRead": "Mark as read",
+    "unread": "Unread",
+    "filterAll": "All",
+    "filterUnread": "Unread",
+    "bellLabel": "Notifications, {count} unread",
+    "viewAll": "View all",
+    "ORDER_CREATED": {
+      "title": "New order #{code}",
+      "body": "{where} · {items, plural, one {# item} other {# items}} waiting for the kitchen"
+    },
+    "ORDER_READY": {
+      "title": "Order #{code} is ready",
+      "body": "Take it to {where}"
+    },
+    "ORDER_LATE": {
+      "title": "Order #{code} is late",
+      "body": "{where} · waiting {minutes} min"
+    },
+    "TABLE_CALL_STAFF": {
+      "title": "Table {table} needs a waiter",
+      "body": "Guests at table {table} are asking for help"
+    },
+    "TABLE_BILL_REQUESTED": {
+      "title": "Table {table} requested the bill",
+      "body": "Prepare the bill for table {table}"
+    },
+    "RESERVATION_CREATED": {
+      "title": "New booking {code}",
+      "body": "{name} · {partySize, plural, one {# guest} other {# guests}} · {time} {date}"
+    },
+    "ACCOUNT_SECURITY": {
+      "title": "Account security alert",
+      "body": "{event}"
+    }
+  },
+  "admin": {
+    "sub": "Restaurant admin",
+    "navLabel": "Admin navigation",
+    "nav": {
+      "dashboard": "Overview",
+      "reports": "Reports",
+      "menu": "Menu",
+      "staff": "Staff",
+      "tables": "Tables",
+      "kitchen": "Kitchen"
+    },
+    "titles": {
+      "dashboard": "Overview",
+      "reports": "Revenue report",
+      "menu": "Menu",
+      "staff": "Staff",
+      "tables": "Tables & QR",
+      "kitchen": "Kitchen queue"
+    },
+    "roleShift": "{role} · {shift}",
+    "dashboard": {
+      "revenueToday": "Revenue today",
+      "vsYesterday": "{delta} vs yesterday",
+      "orders": "Orders",
+      "avgPerOrder": "Avg {amount}/order",
+      "tablesInUse": "Tables in use",
+      "occupancy": "{pct}% occupancy",
+      "inKitchen": "In kitchen",
+      "lateOrders": "{count, plural, =0 {No late orders} one {# order waiting > {minutes} min} other {# orders waiting > {minutes} min}}",
+      "revByHour": "Revenue by hour",
+      "unitM": "million ₫",
+      "liveOrders": "Live orders",
+      "liveCount": "{count, plural, one {# order} other {# orders}}",
+      "liveEmpty": "No orders in progress",
+      "tableStatus": "Table status",
+      "inUse": "{pct}% in use",
+      "topDishes": "Best sellers",
+      "soldCount": "{count} sold",
+      "topEmpty": "Nothing sold yet today"
+    },
+    "reports": {
+      "range": {
+        "today": "Today",
+        "7d": "7 days",
+        "30d": "30 days"
+      },
+      "exportCsv": "Export CSV",
+      "exported": "CSV report exported",
+      "revenue": "Revenue",
+      "orders": "Orders",
+      "avgOrderValue": "Avg. order value",
+      "vsPrevious": "{delta} vs previous period",
+      "noPrevious": "No data for the previous period",
+      "unitM": "million ₫",
+      "byCategory": "By category",
+      "byPayment": "By payment method",
+      "topDishes": "Best sellers",
+      "rank": "#",
+      "dish": "Dish",
+      "sold": "Sold",
+      "empty": "No revenue in this period"
+    },
+    "menu": {
+      "addDish": "Add dish",
+      "editDish": "Edit dish",
+      "image": "Dish photo",
+      "dish": "Dish",
+      "category": "Category",
+      "price": "Price",
+      "status": "Status",
+      "nameVi": "Name (VI)",
+      "nameEn": "Name (EN)",
+      "priceVnd": "Price (₫)",
+      "featured": "Signature dish",
+      "featuredYes": "Show on home page",
+      "featuredNo": "No",
+      "toggleStock": "Toggle stock status of {name}",
+      "empty": "No dishes yet",
+      "emptyFiltered": "No dishes match the filter",
+      "created": "Added {name}",
+      "updated": "Saved {name}",
+      "deleted": "Deleted {name}",
+      "restored": "Restored {name}"
+    },
+    "staff": {
+      "count": "{count, plural, one {# staff member} other {# staff members}}",
+      "addStaff": "Add staff",
+      "editStaff": "Edit staff",
+      "fullName": "Full name",
+      "email": "Email",
+      "phone": "Phone",
+      "role": "Role",
+      "shift": "Shift",
+      "pin": "PIN (4 digits)",
+      "pinHint": "Used to sign in to the staff app",
+      "pinSet": "PIN set",
+      "inviteSent": "Invitation sent to {email} to set a password",
+      "empty": "No staff yet",
+      "updated": "Saved {name}",
+      "deleted": "Deleted {name}",
+      "restored": "Restored {name}"
+    },
+    "tables": {
+      "count": "{count, plural, one {# table} other {# tables}} · {seats} seats",
+      "addTable": "Add table",
+      "editTable": "Edit table",
+      "name": "Table no.",
+      "seats": "Seats",
+      "zone": "Seating",
+      "meta": "{zone} · {seats} seats",
+      "qrCode": "Ordering QR",
+      "qrDownloaded": "Downloaded QR for table {name}",
+      "rotateQr": "Replace QR code",
+      "qrRotated": "QR code for table {name} replaced. The old code no longer works.",
+      "empty": "No tables yet",
+      "created": "Added table {name}",
+      "updated": "Saved table {name}",
+      "deleted": "Deleted table {name}",
+      "restored": "Restored table {name}"
+    },
+    "kitchen": {
+      "summary": "{pending} waiting · {cooking} cooking · {ready} ready",
+      "columns": {
+        "PENDING": "Waiting",
+        "COOKING": "Cooking",
+        "READY": "Ready to serve"
+      },
+      "accept": "Accept",
+      "complete": "Mark done",
+      "notified": "Waiter notified",
+      "late": "LATE",
+      "noOrders": "No orders",
+      "waited": "{minutes} min",
+      "waiter": "WT {name}",
+      "web": "Web · {fulfilment}",
+      "accepted": "Accepted #{code}",
+      "completed": "Order #{code} done · waiter notified",
+      "lateThreshold": "Late alert after {minutes} min"
+    }
+  },
+  "pages": {
+    "notFound": {
+      "metaTitle": "Page not found",
+      "title": "Page not found",
+      "text": "The page you are looking for does not exist or has moved.",
+      "home": "Back to home"
+    },
+    "error": {
+      "title": "Something went wrong",
+      "text": "Sorry, we could not load this content. Please try again.",
+      "retry": "Try again",
+      "home": "Back to home"
+    },
+    "forbidden": {
+      "metaTitle": "Access denied",
+      "title": "Access denied",
+      "text": "Your account is not allowed to view this page.",
+      "home": "Back to home",
+      "switch": "Sign in with another account"
+    }
+  },
+  "errors": {
+    "VALIDATION_FAILED": "Some fields are invalid, please check them",
+    "UNAUTHENTICATED": "Please sign in to continue",
+    "FORBIDDEN": "You are not allowed to do this",
+    "NOT_FOUND": "Not found",
+    "CONFLICT": "This data has changed, please reload",
+    "RATE_LIMITED": "Too many attempts, please try again in a few minutes",
+    "CSRF_INVALID": "Your session expired, please reload the page",
+    "PAYLOAD_TOO_LARGE": "The data you sent is too large",
+    "INTERNAL": "The server is having trouble, please try again",
+    "NETWORK": "Cannot reach the server. Check your connection and try again",
+    "INVALID_CREDENTIALS": "Wrong email or password",
+    "EMAIL_TAKEN": "This email is already in use",
+    "EMAIL_NOT_VERIFIED": "Your email is not verified",
+    "TOKEN_INVALID": "This link is invalid",
+    "TOKEN_EXPIRED": "This link has expired, please request a new one",
+    "REFRESH_TOKEN_REUSED": "An unsafe session was revoked, please sign in again",
+    "WEAK_PASSWORD": "Password is too weak",
+    "DISH_UNAVAILABLE": "A dish just sold out, please review your order",
+    "CART_EMPTY": "Your cart is empty",
+    "ORDER_INVALID_TRANSITION": "This order was updated elsewhere",
+    "TABLE_NAME_TAKEN": "This table number already exists",
+    "TABLE_HAS_OPEN_ORDERS": "This table has unpaid orders",
+    "TABLE_NOTHING_TO_BILL": "Nothing to bill for this table yet",
+    "SLOT_FULLY_BOOKED": "That time is fully booked",
+    "SLOT_IN_PAST": "That time has passed, please pick another",
+    "DELIVERY_ADDRESS_REQUIRED": "Please enter a delivery address",
+    "STAFF_PIN_TAKEN": "This PIN is already used by another staff member with the same role",
+    "CANNOT_DELETE_SELF": "You cannot delete your own account",
+    "unknown": "Something went wrong, please try again"
+  },
+  "validation": {
+    "required": "This field is required",
+    "invalid_email": "Invalid email address",
+    "invalid_phone": "Invalid phone number",
+    "invalid_pin": "The PIN must be exactly 4 digits",
+    "password_too_short": "Password must be at least 8 characters",
+    "password_needs_letter": "Password needs at least one letter",
+    "password_needs_digit": "Password needs at least one digit",
+    "delivery_address_required": "Please enter a delivery address",
+    "password_mismatch": "Passwords do not match",
+    "too_small": "Value is too short or too small",
+    "too_big": "Value is too long or too large",
+    "invalid": "Invalid value"
+  },
+  "designSystem": {
+    "title": "Design system",
+    "subtitle": "Shared tokens and components (development only)"
+  }
+}

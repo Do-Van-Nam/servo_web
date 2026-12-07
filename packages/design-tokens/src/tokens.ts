@@ -293,6 +293,10 @@ export const motion = {
     swSpin: {
       to: { transform: 'rotate(360deg)' },
     },
+    swSkeleton: {
+      '0%, 100%': { opacity: '1' },
+      '50%': { opacity: '0.45' },
+    },
   },
 } as const;
 
@@ -304,4 +308,5 @@ export const animations = {
   'sw-toast': `swPop ${motion.duration.toast} ${motion.easing.spring}`,
   'sw-pulse': `swPulse ${motion.duration.pulse} ${motion.easing.standard} infinite`,
   'sw-spin': 'swSpin 800ms linear infinite',
+  'sw-skeleton': 'swSkeleton 1.6s ease-in-out infinite',
 } as const;

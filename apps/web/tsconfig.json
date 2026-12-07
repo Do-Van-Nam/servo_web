@@ -1,0 +1,21 @@
+{
+  "extends": "@servo/tsconfig/nextjs.json",
+  "compilerOptions": {
+    "types": ["node", "vitest/globals"],
+    "paths": {
+      "@/*": ["./src/*"],
+      "@messages/*": ["./messages/*"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "src/**/*",
+    "e2e/**/*",
+    "messages/*.json",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "*.config.ts",
+    "*.config.mjs"
+  ],
+  "exclude": ["node_modules", ".next", "playwright-report", "test-results"]
+}
