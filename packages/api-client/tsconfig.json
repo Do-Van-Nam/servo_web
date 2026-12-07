@@ -1,0 +1,10 @@
+{
+  "extends": "@servo/tsconfig/library.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@servo/contracts": ["../contracts/src/index.ts"]
+    }
+  },
+  "include": ["src", "*.config.ts"]
+}

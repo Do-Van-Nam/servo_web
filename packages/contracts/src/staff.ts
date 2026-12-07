@@ -25,7 +25,7 @@ export const CreateStaffRequestSchema = z.object({
   shift: ShiftSchema,
   pin: z
     .string()
-    .regex(/^\d{4}$/, { message: 'invalid_pin' })
+    .regex(/^\d{4}$/, { error: 'invalid_pin' })
     .optional(),
 });
 export type CreateStaffRequest = z.infer<typeof CreateStaffRequestSchema>;

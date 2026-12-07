@@ -4,12 +4,18 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import boundaries from 'eslint-plugin-boundaries';
 import { base } from './base.js';
 
+const ENTRY_FILES = ['index.ts', 'index.tsx', 'server.ts'];
+
+/** Selector helper for the eslint-plugin-boundaries v7 `dependencies` rule. */
+const to = (...types) => ({ to: { element: { types } } });
+
 /**
- * Feature-first architecture enforced with eslint-plugin-boundaries:
- * app        → features (public index only), components, core, lib, styles
- * features   → own files, components, core, lib (never another feature's internals)
- * components → components, lib (UI never calls the API directly)
- * core       → core, lib
+ * Feature-first architecture enforced with eslint-plugin-boundaries v7 (`boundaries/dependencies`):
+ * app        → features (public entry files only), components, core, lib, styles, i18n
+ * features   → own files, components, core, lib, i18n (never another feature)
+ * components → components, lib, i18n (UI never calls the API: no core, no api-client)
+ * core       → core, lib, i18n
+ * root files (proxy.ts, instrumentation*.ts, sentry configs) → core, lib, i18n
  */
 export const next = [
   ...base,
@@ -20,14 +26,14 @@ export const next = [
       'import/resolver': { typescript: { alwaysTryTypes: true } },
       'boundaries/include': ['src/**/*'],
       'boundaries/elements': [
-        { type: 'app', pattern: 'src/app/**', mode: 'full' },
-        { type: 'feature', pattern: 'src/features/*', capture: ['feature'] },
-        { type: 'components', pattern: 'src/components/**', mode: 'full' },
-        { type: 'core', pattern: 'src/core/**', mode: 'full' },
-        { type: 'lib', pattern: 'src/lib/**', mode: 'full' },
-        { type: 'styles', pattern: 'src/styles/**', mode: 'full' },
-        { type: 'i18n', pattern: 'src/i18n/**', mode: 'full' },
-        { type: 'root', pattern: 'src/*.ts', mode: 'full' },
+        { type: 'app', pattern: 'src/app', mode: 'folder' },
+        { type: 'feature', pattern: 'src/features/*', mode: 'folder', capture: ['feature'] },
+        { type: 'components', pattern: 'src/components', mode: 'folder' },
+        { type: 'core', pattern: 'src/core', mode: 'folder' },
+        { type: 'lib', pattern: 'src/lib', mode: 'folder' },
+        { type: 'styles', pattern: 'src/styles', mode: 'folder' },
+        { type: 'i18n', pattern: 'src/i18n', mode: 'folder' },
+        { type: 'root', pattern: 'src/*.{ts,tsx}', mode: 'file' },
       ],
     },
     rules: {
@@ -39,60 +45,57 @@ export const next = [
         'error',
         { checksVoidReturn: { attributes: false } },
       ],
-      'boundaries/element-types': [
+      'boundaries/dependencies': [
         'error',
         {
           default: 'disallow',
-          rules: [
+          policies: [
             {
-              from: 'app',
-              allow: ['feature', 'components', 'core', 'lib', 'styles', 'i18n', 'app'],
-            },
-            {
-              from: 'feature',
+              from: { element: { types: 'app' } },
               allow: [
-                'components',
-                'core',
-                'lib',
-                'i18n',
-                ['feature', { feature: '${from.feature}' }],
+                to('app', 'components', 'core', 'lib', 'styles', 'i18n'),
+                { to: { element: { types: 'feature', fileInternalPath: ENTRY_FILES } } },
               ],
             },
-            { from: 'components', allow: ['components', 'lib', 'i18n'] },
-            { from: 'core', allow: ['core', 'lib', 'i18n'] },
-            { from: 'lib', allow: ['lib'] },
-            { from: 'i18n', allow: ['i18n', 'lib'] },
-            { from: 'root', allow: ['core', 'lib', 'i18n'] },
-          ],
-        },
-      ],
-      'boundaries/entry-point': [
-        'error',
-        {
-          default: 'allow',
-          rules: [
             {
-              target: ['feature'],
-              disallow: ['**'],
-              allow: ['index.ts', 'index.tsx', 'server.ts'],
+              from: { element: { types: 'feature' } },
+              allow: [
+                to('components', 'core', 'lib', 'i18n'),
+                {
+                  to: {
+                    element: {
+                      types: 'feature',
+                      captured: { feature: '{{ from.element.captured.feature }}' },
+                    },
+                  },
+                },
+              ],
             },
+            {
+              from: { element: { types: 'components' } },
+              allow: [to('components', 'lib', 'i18n')],
+            },
+            { from: { element: { types: 'core' } }, allow: [to('core', 'lib', 'i18n')] },
+            { from: { element: { types: 'lib' } }, allow: [to('lib')] },
+            { from: { element: { types: 'i18n' } }, allow: [to('i18n', 'lib')] },
+            { from: { element: { types: 'styles' } }, allow: [to('styles')] },
+            { from: { element: { types: 'root' } }, allow: [to('core', 'lib', 'i18n')] },
           ],
         },
       ],
     },
   },
   {
-    files: ['src/features/**/*'],
+    // UI components render data passed in; they never talk to the API.
+    files: ['src/components/**/*'],
     rules: {
-      'boundaries/entry-point': [
+      'no-restricted-imports': [
         'error',
         {
-          default: 'allow',
-          rules: [
+          patterns: [
             {
-              target: ['feature'],
-              disallow: ['**'],
-              allow: ['index.ts', 'index.tsx', 'server.ts'],
+              group: ['@servo/api-client', '@servo/api-client/*'],
+              message: 'UI components must not call the API; pass data/callbacks via props.',
             },
           ],
         },

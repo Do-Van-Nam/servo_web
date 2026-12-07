@@ -94,7 +94,7 @@ export const PlaceWebOrderRequestSchema = z
   })
   .refine((v) => v.fulfilment !== 'DELIVERY' || (v.deliveryAddress?.length ?? 0) >= 5, {
     path: ['deliveryAddress'],
-    message: 'delivery_address_required',
+    error: 'delivery_address_required',
   });
 export type PlaceWebOrderRequest = z.infer<typeof PlaceWebOrderRequestSchema>;
 

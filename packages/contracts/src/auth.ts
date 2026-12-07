@@ -5,12 +5,12 @@ import { LocaleSchema, RoleSchema, ShiftSchema } from './enums';
 /** ≥ 8 chars, at least one letter and one digit. */
 export const PasswordSchema = z
   .string()
-  .min(8, { message: 'password_too_short' })
+  .min(8, { error: 'password_too_short' })
   .max(128)
-  .regex(/[A-Za-z]/, { message: 'password_needs_letter' })
-  .regex(/\d/, { message: 'password_needs_digit' });
+  .regex(/[A-Za-z]/, { error: 'password_needs_letter' })
+  .regex(/\d/, { error: 'password_needs_digit' });
 
-export const EmailSchema = z.email({ message: 'invalid_email' }).trim().toLowerCase().max(254);
+export const EmailSchema = z.email({ error: 'invalid_email' }).trim().toLowerCase().max(254);
 
 export const UserSchema = z.object({
   id: IdSchema,
@@ -43,7 +43,7 @@ export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 /** Mobile staff app: 4-digit PIN chosen per staff member. */
 export const PinLoginRequestSchema = z.object({
   role: RoleSchema,
-  pin: z.string().regex(/^\d{4}$/, { message: 'invalid_pin' }),
+  pin: z.string().regex(/^\d{4}$/, { error: 'invalid_pin' }),
 });
 export type PinLoginRequest = z.infer<typeof PinLoginRequestSchema>;
 

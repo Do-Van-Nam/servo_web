@@ -1,0 +1,11 @@
+import { Module } from '@nestjs/common';
+import { TerminusModule } from '@nestjs/terminus';
+import { HealthController } from './health.controller';
+import { HealthIndicators } from './health.indicators';
+
+@Module({
+  imports: [TerminusModule.forRoot({ logger: false, errorLogStyle: 'pretty' })],
+  controllers: [HealthController],
+  providers: [HealthIndicators],
+})
+export class HealthModule {}

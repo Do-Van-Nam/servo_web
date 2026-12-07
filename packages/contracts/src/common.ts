@@ -9,7 +9,7 @@ export const PhoneSchema = z
   .string()
   .trim()
   .transform((v) => v.replace(/[\s.-]/g, ''))
-  .pipe(z.string().regex(/^(\+84|0)\d{9,10}$/, { message: 'invalid_phone' }));
+  .pipe(z.string().regex(/^(\+84|0)\d{9,10}$/, { error: 'invalid_phone' }));
 export const MoneySchema = z.number().int().nonnegative();
 
 export const CursorQuerySchema = z.object({

@@ -1,0 +1,405 @@
+// Servo — PostgreSQL schema (Prisma 7).
+// IDs are UUID v7 generated in application code (time-ordered → stable cursor pagination).
+// Money is stored as integer VND.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ----- Enums (mirror @servo/contracts) --------------------------------------
+
+enum Role {
+  CUSTOMER
+  WAITER
+  CHEF
+  MANAGER
+  ADMIN
+}
+
+enum Shift {
+  MORNING
+  AFTERNOON
+  EVENING
+  FULL_TIME
+}
+
+enum Zone {
+  INDOOR
+  OUTDOOR
+  VIP
+}
+
+enum TableStatus {
+  FREE
+  SERVING
+  BILLING
+}
+
+enum OrderStatus {
+  PENDING
+  COOKING
+  READY
+  SERVED
+  CANCELLED
+}
+
+enum OrderSource {
+  POS
+  QR
+  WEB
+}
+
+enum Fulfilment {
+  DINE_IN
+  DELIVERY
+  PICKUP
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_QR
+  CARD
+  EWALLET
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+}
+
+enum ReservationStatus {
+  CONFIRMED
+  CANCELLED
+  SEATED
+  NO_SHOW
+}
+
+enum NotificationType {
+  ORDER_CREATED
+  ORDER_READY
+  ORDER_LATE
+  TABLE_CALL_STAFF
+  TABLE_BILL_REQUESTED
+  RESERVATION_CREATED
+  ACCOUNT_SECURITY
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  PUSH
+}
+
+enum VerificationPurpose {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+  STAFF_INVITE
+}
+
+// ----- Identity ---------------------------------------------------------------
+
+model User {
+  id              String    @id @db.Uuid
+  email           String    @unique
+  name            String
+  phone           String?
+  passwordHash    String?
+  /// argon2 hash of the 4-digit staff PIN (mobile app). Unique per role is enforced in code.
+  pinHash         String?
+  role            Role      @default(CUSTOMER)
+  shift           Shift?
+  locale          String    @default("vi")
+  emailVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  deletedAt       DateTime?
+
+  sessions           Session[]
+  verificationTokens VerificationToken[]
+  notifications      Notification[]
+  notificationPrefs  NotificationPreference[]
+  pushSubscriptions  PushSubscription[]
+  waiterOrders       Order[]                  @relation("OrderWaiter")
+  customerOrders     Order[]                  @relation("OrderCustomer")
+  payments           Payment[]
+  reservations       Reservation[]
+
+  @@index([role, deletedAt])
+}
+
+/// A login session = one refresh-token family. Revoking it invalidates every token of the family.
+model Session {
+  id         String    @id @db.Uuid
+  userId     String    @db.Uuid
+  userAgent  String?
+  ip         String?
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  lastUsedAt DateTime  @default(now())
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokens RefreshToken[]
+
+  @@index([userId, revokedAt])
+}
+
+/// Rotated refresh tokens of a session. Presenting a token whose `usedAt` is set = reuse ⇒ the family is revoked.
+model RefreshToken {
+  id        String    @id @db.Uuid
+  sessionId String    @db.Uuid
+  /// SHA-256 (hex) of the opaque token; the token itself is never stored.
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+}
+
+model VerificationToken {
+  id        String              @id @db.Uuid
+  userId    String              @db.Uuid
+  purpose   VerificationPurpose
+  tokenHash String              @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime            @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+}
+
+// ----- Menu -------------------------------------------------------------------
+
+model Category {
+  id        String    @id @db.Uuid
+  slug      String    @unique
+  nameVi    String
+  nameEn    String
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  dishes Dish[]
+}
+
+model Dish {
+  id         String    @id @db.Uuid
+  categoryId String    @db.Uuid
+  nameVi     String
+  nameEn     String
+  price      Int
+  inStock    Boolean   @default(true)
+  featured   Boolean   @default(false)
+  imageKey   String?
+  sortOrder  Int       @default(0)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  deletedAt  DateTime?
+
+  category   Category    @relation(fields: [categoryId], references: [id])
+  orderItems OrderItem[]
+
+  @@index([categoryId, deletedAt])
+  @@index([featured])
+}
+
+// ----- Floor ------------------------------------------------------------------
+
+model DiningTable {
+  id        String      @id @db.Uuid
+  name      String      @unique
+  seats     Int
+  zone      Zone
+  status    TableStatus @default(FREE)
+  qrToken   String      @unique
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  deletedAt DateTime?
+
+  orders       Order[]
+  payments     Payment[]
+  reservations Reservation[]
+
+  @@index([zone, deletedAt])
+}
+
+// ----- Orders & payments ------------------------------------------------------
+
+model Order {
+  id                String         @id @db.Uuid
+  /// Human-readable number (`1042`, web orders shown as `W1051`).
+  number            Int            @unique @default(autoincrement())
+  source            OrderSource
+  fulfilment        Fulfilment
+  status            OrderStatus    @default(PENDING)
+  tableId           String?        @db.Uuid
+  waiterId          String?        @db.Uuid
+  customerId        String?        @db.Uuid
+  customerName      String?
+  customerPhone     String?
+  customerEmail     String?
+  deliveryAddress   String?
+  paymentMethod     PaymentMethod?
+  paymentStatus     PaymentStatus  @default(UNPAID)
+  paymentId         String?        @db.Uuid
+  subtotal          Int
+  deliveryFee       Int            @default(0)
+  vat               Int
+  total             Int
+  /// SHA-256 of the guest tracking token (`/public/orders/:code?token=`).
+  trackingTokenHash String?        @unique
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  acceptedAt        DateTime?
+  readyAt           DateTime?
+  servedAt          DateTime?
+  cancelledAt       DateTime?
+
+  table    DiningTable? @relation(fields: [tableId], references: [id])
+  waiter   User?        @relation("OrderWaiter", fields: [waiterId], references: [id])
+  customer User?        @relation("OrderCustomer", fields: [customerId], references: [id])
+  payment  Payment?     @relation(fields: [paymentId], references: [id])
+  items    OrderItem[]
+
+  @@index([status, createdAt])
+  @@index([tableId, status])
+  @@index([createdAt])
+  @@index([paymentId])
+  @@index([customerId, createdAt])
+}
+
+/// Snapshot of the dish at order time (name/price never change afterwards).
+model OrderItem {
+  id        String   @id @db.Uuid
+  orderId   String   @db.Uuid
+  dishId    String   @db.Uuid
+  nameVi    String
+  nameEn    String
+  unitPrice Int
+  qty       Int
+  notes     String[]
+  createdAt DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  dish  Dish  @relation(fields: [dishId], references: [id])
+
+  @@index([orderId])
+  @@index([dishId])
+}
+
+model Payment {
+  id        String        @id @db.Uuid
+  /// Receipt number, shown as `HD7412`.
+  number    Int           @unique @default(autoincrement())
+  method    PaymentMethod
+  tableId   String?       @db.Uuid
+  cashierId String?       @db.Uuid
+  subtotal  Int
+  vat       Int
+  total     Int
+  createdAt DateTime      @default(now())
+
+  table   DiningTable? @relation(fields: [tableId], references: [id])
+  cashier User?        @relation(fields: [cashierId], references: [id])
+  orders  Order[]
+
+  @@index([createdAt])
+  @@index([tableId])
+}
+
+// ----- Reservations -----------------------------------------------------------
+
+model Reservation {
+  id         String            @id @db.Uuid
+  /// e.g. `DB4812`
+  code       String            @unique
+  date       DateTime          @db.Date
+  /// `HH:mm` slot from the restaurant settings.
+  time       String
+  partySize  Int
+  zone       Zone
+  name       String
+  phone      String
+  email      String?
+  note       String?
+  status     ReservationStatus @default(CONFIRMED)
+  tableId    String?           @db.Uuid
+  customerId String?           @db.Uuid
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  table    DiningTable? @relation(fields: [tableId], references: [id])
+  customer User?        @relation(fields: [customerId], references: [id])
+
+  @@index([date, time, zone])
+  @@index([status, date])
+}
+
+// ----- Notifications ----------------------------------------------------------
+
+/// Stored as i18n key (`type`) + params; rendered in the reader's language.
+model Notification {
+  id        String           @id @db.Uuid
+  userId    String           @db.Uuid
+  type      NotificationType
+  params    Json             @default("{}")
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, id])
+  @@index([userId, id])
+}
+
+/// Only overrides of the defaults are stored (see notifications domain `defaultChannelEnabled`).
+model NotificationPreference {
+  id        String              @id @db.Uuid
+  userId    String              @db.Uuid
+  type      NotificationType
+  channel   NotificationChannel
+  enabled   Boolean
+  updatedAt DateTime            @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type, channel])
+}
+
+model PushSubscription {
+  id         String    @id @db.Uuid
+  userId     String    @db.Uuid
+  endpoint   String    @unique
+  p256dh     String
+  auth       String
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ----- Settings ---------------------------------------------------------------
+
+/// Key/value JSON settings (`kitchen`, `restaurant`).
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}

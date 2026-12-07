@@ -1,0 +1,5 @@
+{
+  "extends": "@servo/tsconfig/library.json",
+  "compilerOptions": { "rootDir": "." },
+  "include": ["src", "*.config.ts"]
+}
