@@ -38,3 +38,6 @@ export const StaffQuerySchema = z.object({
   q: z.string().trim().max(80).optional(),
 });
 export type StaffQuery = z.infer<typeof StaffQuerySchema>;
+
+export const StaffListSchema = z.object({ items: z.array(StaffSchema) });
+export type StaffList = z.infer<typeof StaffListSchema>;

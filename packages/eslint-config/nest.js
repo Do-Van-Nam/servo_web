@@ -14,6 +14,8 @@ export const nest = [
     rules: {
       '@typescript-eslint/no-extraneous-class': 'off',
       '@typescript-eslint/no-unsafe-declaration-merging': 'off',
+      // Nest option types are declared as classes but meant to be passed as plain objects.
+      '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
     },
   },
   {

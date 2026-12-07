@@ -10,7 +10,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "test:e2e": "vitest run --config vitest.e2e.config.mts",
     "openapi:export": "ts-node -r tsconfig-paths/register --transpile-only scripts/export-openapi.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",

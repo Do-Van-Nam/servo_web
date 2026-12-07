@@ -19,7 +19,7 @@ export class CsrfGuard implements CanActivate {
     const req = context.switchToHttp().getRequest<Request>();
     if (SAFE_METHODS.has(req.method)) return true;
     if (req.headers.authorization) return true;
-    const cookies = (req.cookies ?? {}) as Record<string, string | undefined>;
+    const cookies = (req.cookies as Record<string, string | undefined> | undefined) ?? {};
     const hasSessionCookie = Boolean(cookies[AUTH_COOKIES.access] ?? cookies[AUTH_COOKIES.refresh]);
     if (!hasSessionCookie) return true;
     const header = req.headers[CSRF_HEADER];

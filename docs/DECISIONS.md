@@ -56,6 +56,39 @@ Mỗi mục: quyết định — lý do — hệ quả. Mục "Tạm thời" ghi
 | D42 | Server Component gọi API bằng `fetch` phía server (`core/http/server.ts`, chuyển tiếp cookie); client dùng hook orval + TanStack Query | Đúng đề bài.                                             |
 | D43 | Biểu đồ vẽ bằng CSS (flex bar) như thiết kế, không thêm thư viện chart                                                                 | Thiết kế chỉ có cột/thanh đơn giản.                      |
 
+## Auth chi tiết
+
+| #   | Quyết định                                                                                                                                                                                                    |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D50 | Access token JWT stateless 15': phiên bị thu hồi còn hiệu lực tối đa 15 phút (chấp nhận đổi lấy không phải tra DB mỗi request).                                                                               |
+| D51 | Refresh không có grace period; hai refresh đồng thời ⇒ thu hồi cả family. Client chống bằng single-flight (`refreshSession`) và proxy chỉ refresh khi điều hướng.                                             |
+| D52 | `/auth/refresh` trả token trong body khi client gửi `refreshToken` trong body (mobile), còn lại qua cookie. CSRF cookie cấp mới mỗi lần đăng nhập/refresh.                                                    |
+| D53 | Login luôn chạy argon2 verify (hash giả khi không có user) để không lộ email tồn tại; forgot-password / resend-verification luôn trả OK.                                                                      |
+| D54 | Verification token: SHA-256, dùng 1 lần; TTL xác thực email 24h, reset 1h, mời nhân viên 7 ngày; tạo token mới vô hiệu token cũ cùng loại; reset-password nhận cả STAFF_INVITE và đánh dấu email đã xác thực. |
+| D55 | OAuth Google: port `OAuthProvider` + khung có sẵn, chưa bật (xem `modules/auth/infrastructure/oauth/oauth-provider.port.ts`).                                                                                 |
+| D56 | Đổi role nhân viên ⇒ thu hồi mọi phiên của người đó.                                                                                                                                                          |
+
+## Nghiệp vụ
+
+| #   | Quyết định                                                                                                                                                                            |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D60 | Múi giờ `Asia/Ho_Chi_Minh` coi là UTC+7 cố định (VN không có DST); chia bucket giờ/ngày ở TypeScript (không phụ thuộc timezone DB, unit test được).                                   |
+| D61 | Báo cáo: `today` = cả ngày địa phương so với hôm qua, bucket giờ 10–21; `7d`/`30d` = N ngày gần nhất so với N ngày trước. Biểu đồ tổng quan 11–18.                                    |
+| D62 | Doanh thu = Payment tại bàn + đơn web PAID (theo thời điểm tạo đơn). Số đơn = mọi đơn không huỷ trong kỳ. Theo danh mục / top món dùng snapshot món của đơn đã thanh toán, trước VAT. |
+| D63 | Hoá đơn bàn = các đơn dine-in chưa thanh toán, chưa huỷ; một Payment tất toán tất cả, bàn → FREE. Gọi thêm món khi bàn BILLING vẫn giữ BILLING.                                       |
+| D64 | ORDER_LATE gửi đúng một lần mỗi đơn (dedupe Redis `SET NX` 24h), cron mỗi phút chỉ chạy ở tiến trình có `RUN_WORKERS`.                                                                |
+| D65 | Cookie `sv_orders`: tối đa 20 cặp `{code, token}` (base64url JSON); DB chỉ lưu SHA-256 của token. Link theo dõi trong email theo locale `Accept-Language`.                            |
+| D66 | Đặt bàn giữ bàn ± `reservationHoldMinutes` quanh khung giờ, chọn bàn nhỏ nhất đủ chỗ; mã `DB####` thử lại khi trùng.                                                                  |
+| D67 | ORDER_READY: gửi waiter tạo đơn POS; mọi WAITER với đơn QR; khách (nếu đã đăng nhập) với đơn web.                                                                                     |
+| D68 | Bảng `Notification` luôn lưu (lịch sử in-app); tuỳ chọn IN_APP chỉ bật/tắt đẩy realtime. Text email/push phía server ở `notification-messages.ts`.                                    |
+| D69 | Tiến trình `dist/worker.js` riêng; khi tách đặt `RUN_WORKERS=false` cho API.                                                                                                          |
+
 ## Tạm thời / cần làm khi lên production
+
+- **Rate limit** dùng storage in-memory của `@nestjs/throttler` — chạy nhiều instance API cần chuyển sang storage Redis. Route đăng nhập/mật khẩu 10 req/phút, route gửi mail 5 req/phút.
+- **Đặt bàn đồng thời**: hai request cùng lúc cho bàn cuối cùng chưa được khoá serializable — có thể double-book trong cửa sổ rất ngắn.
+- **Thanh toán online**: port `PaymentGateway` chưa nối cổng thật; đơn web `UNPAID` tới khi nhân viên xác nhận.
+- **SMS** đặt bàn: adapter dev chỉ ghi log (`SmsSender`).
+- Endpoint hành động `POST` (accept, request-bill…) trả 201 (mặc định của Nest).
 
 (cập nhật trong quá trình làm)

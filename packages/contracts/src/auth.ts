@@ -111,3 +111,13 @@ export const AUTH_COOKIES = {
 } as const;
 export const CSRF_HEADER = 'x-csrf-token';
 export const REQUEST_ID_HEADER = 'x-request-id';
+
+/**
+ * `POST /auth/refresh`: browsers (cookie) get the user + expiry and fresh cookies; mobile clients
+ * that sent `refreshToken` in the body also receive the rotated tokens in the body.
+ */
+export const RefreshResponseSchema = AuthResponseSchema.extend({
+  accessToken: z.string().optional(),
+  refreshToken: z.string().optional(),
+});
+export type RefreshResponse = z.infer<typeof RefreshResponseSchema>;

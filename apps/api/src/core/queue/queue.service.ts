@@ -25,7 +25,12 @@ export class QueueService implements OnApplicationShutdown {
     @Inject(REDIS) private readonly redis: Redis,
   ) {}
 
-  async add<T>(queue: QueueName, name: string, data: T, options: JobsOptions = {}): Promise<void> {
+  async add(
+    queue: QueueName,
+    name: string,
+    data: unknown,
+    options: JobsOptions = {},
+  ): Promise<void> {
     if (this.redis.status !== 'ready') {
       throw new QueueUnavailableError(queue, `redis is ${this.redis.status}`);
     }

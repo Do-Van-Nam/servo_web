@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 const bool = z.enum(['true', 'false', '1', '0', '']).transform((v) => v === 'true' || v === '1');
-const boolDefault = (value: boolean) => bool.default(value ? 'true' : 'false');
+const boolDefault = (value: boolean) => bool.default(value);
 const optionalString = z
   .string()
   .trim()
@@ -29,6 +29,10 @@ export const EnvSchema = z
     COOKIE_DOMAIN: optionalString,
     COOKIE_SECURE: boolDefault(false),
     TRUST_PROXY: boolDefault(false),
+    /** Global rate limiting (disable only in automated tests). */
+    THROTTLE_ENABLED: boolDefault(true),
+    /** Requests per minute per IP for ordinary routes (auth routes have stricter limits). */
+    THROTTLE_LIMIT: z.coerce.number().int().min(1).default(300),
 
     DATABASE_URL: z.string().min(1).startsWith('postgres'),
     REDIS_URL: z.string().min(1).startsWith('redis').default('redis://localhost:6379'),
