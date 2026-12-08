@@ -16,7 +16,7 @@ sequenceDiagram
   F->>N: notify({ type, recipients, params, link })
   N->>DB: resolve recipients (userIds ∪ active users of roles) + preferences
   N->>DB: INSERT Notification (1 row / recipient = lịch sử in-app)
-  N->>Q: 1 job / (notification, channel)  jobId = "<id>:<channel>"
+  N->>Q: 1 job / (notification, channel)  jobId = "<id>-<channel>" (BullMQ cấm ":" trong jobId)
   Q->>W: job
   W->>C: InAppChannel | EmailChannel | WebPushChannel
   C-->>C: SSE notification.created / Mailpit / Web Push

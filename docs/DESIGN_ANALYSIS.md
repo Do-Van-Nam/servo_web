@@ -285,12 +285,12 @@ Soft delete: `User`, `Dish`, `DiningTable`, `Category`. Đơn/thanh toán không
 | Phase                 | Trạng thái |
 | --------------------- | ---------- |
 | 0 Phân tích           | ✅         |
-| 1 Monorepo & hạ tầng  | ⏳         |
-| 2 Tokens & UI kit     | ⏳         |
-| 3 Backend core        | ⏳         |
-| 4 Auth                | ⏳         |
-| 5 Thông báo           | ⏳         |
-| 6 Tính năng           | ⏳         |
-| 7 SEO / hiệu năng     | ⏳         |
-| 8 Test, Docker, CI    | ⏳         |
-| 9 Tài liệu & template | ⏳         |
+| 1 Monorepo & hạ tầng  | ✅         |
+| 2 Tokens & UI kit     | ✅         |
+| 3 Backend core        | ✅         |
+| 4 Auth                | ✅         |
+| 5 Thông báo           | ✅         |
+| 6 Tính năng           | ✅         |
+| 7 SEO / hiệu năng     | ✅         |
+| 8 Test, Docker, CI    | ✅         |
+| 9 Tài liệu & template | ✅         |
