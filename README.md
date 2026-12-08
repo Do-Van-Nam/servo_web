@@ -6,11 +6,11 @@ Monorepo: Next.js 16 · NestJS 11 · PostgreSQL + Prisma 7 · Redis + BullMQ · 
 
 ## Yêu cầu
 
-| Công cụ        | Phiên bản                               |
-| -------------- | --------------------------------------- |
-| Node.js        | ≥ 24 (xem `.nvmrc`)                     |
-| pnpm           | 12 (`corepack enable`)                  |
-| Docker Desktop | để chạy Postgres, Redis, MinIO, Mailpit |
+| Công cụ        | Phiên bản                                     |
+| -------------- | --------------------------------------------- |
+| Node.js        | ≥ 24 (xem `.nvmrc`)                           |
+| pnpm           | 12 (`corepack enable`)                        |
+| Docker Desktop | để chạy Postgres, Redis, S3 (RustFS), Mailpit |
 
 Chạy được trên Windows và macOS (script npm không dùng cú pháp riêng của bash).
 
@@ -19,20 +19,20 @@ Chạy được trên Windows và macOS (script npm không dùng cú pháp riên
 ```bash
 pnpm i
 cp .env.example .env            # Windows PowerShell: Copy-Item .env.example .env
-pnpm infra:up                   # postgres, redis, minio (tự tạo bucket), mailpit
+pnpm infra:up                   # postgres, redis, S3 RustFS (tự tạo bucket), mailpit
 pnpm db:migrate && pnpm db:seed
 pnpm dev                        # web http://localhost:3000 · api http://localhost:4000
 ```
 
-| Địa chỉ                                 | Nội dung                                 |
-| --------------------------------------- | ---------------------------------------- |
-| http://localhost:3000                   | Website khách                            |
-| http://localhost:3000/admin             | Quản trị (đăng nhập bằng tài khoản seed) |
-| http://localhost:3000/dev/design-system | Token + component (chỉ development)      |
-| http://localhost:4000/api/docs          | Swagger                                  |
-| http://localhost:4000/health            | Health check                             |
-| http://localhost:8025                   | Mailpit (email dev)                      |
-| http://localhost:9001                   | MinIO console (`servo` / `servo-secret`) |
+| Địa chỉ                                 | Nội dung                                     |
+| --------------------------------------- | -------------------------------------------- |
+| http://localhost:3000                   | Website khách                                |
+| http://localhost:3000/admin             | Quản trị (đăng nhập bằng tài khoản seed)     |
+| http://localhost:3000/dev/design-system | Token + component (chỉ development)          |
+| http://localhost:4000/api/docs          | Swagger                                      |
+| http://localhost:4000/health            | Health check                                 |
+| http://localhost:8025                   | Mailpit (email dev)                          |
+| http://localhost:9001                   | Console S3 RustFS (`servo` / `servo-secret`) |
 
 Tài khoản seed (mật khẩu mặc định `Servo@12345`, đổi bằng `SEED_ADMIN_*`): `admin@servo.local` (ADMIN) và nhân viên mẫu trong `apps/api/prisma/seed.ts`.
 

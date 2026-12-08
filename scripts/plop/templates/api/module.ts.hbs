@@ -1,0 +1,14 @@
+import { Module } from '@nestjs/common';
+import { {{constantCase name}}_REPOSITORY } from './application/{{kebabCase name}}.port';
+import { {{pascalCase name}}Service } from './application/{{kebabCase name}}.service';
+import { Prisma{{pascalCase name}}Repository } from './infrastructure/prisma-{{kebabCase name}}.repository';
+import { {{pascalCase name}}Controller } from './presentation/{{kebabCase name}}.controller';
+
+@Module({
+  controllers: [{{pascalCase name}}Controller],
+  providers: [
+    {{pascalCase name}}Service,
+    { provide: {{constantCase name}}_REPOSITORY, useClass: Prisma{{pascalCase name}}Repository },
+  ],
+})
+export class {{pascalCase name}}Module {}

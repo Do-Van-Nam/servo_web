@@ -1,0 +1,75 @@
+import { Inject, Injectable } from '@nestjs/common';
+import {
+  type {{pascalCase name}},
+  type {{pascalCase name}}Query,
+  type Create{{pascalCase name}}Request,
+  ErrorCode,
+  type Paginated,
+  type Update{{pascalCase name}}Request,
+} from '@servo/contracts';
+import { uuidv7 } from 'uuidv7';
+import { AppError } from '@/core/errors/app-error';
+import { decodeOptionalCursor, mapPage } from '@/core/pagination/cursor';
+import { normalize{{pascalCase name}}Name, type {{pascalCase name}}Record } from '../domain/{{kebabCase name}}';
+import { {{constantCase name}}_REPOSITORY, type {{pascalCase name}}Repository } from './{{kebabCase name}}.port';
+
+export const to{{pascalCase name}} = (r: {{pascalCase name}}Record): {{pascalCase name}} => ({
+  id: r.id,
+  name: r.name,
+  description: r.description,
+  createdAt: r.createdAt.toISOString(),
+  updatedAt: r.updatedAt.toISOString(),
+});
+
+/** {{pascalCase name}} use cases. Soft delete + restore (D16). */
+@Injectable()
+export class {{pascalCase name}}Service {
+  constructor(@Inject({{constantCase name}}_REPOSITORY) private readonly repo: {{pascalCase name}}Repository) {}
+
+  async list(query: {{pascalCase name}}Query): Promise<Paginated<{{pascalCase name}}>> {
+    const page = await this.repo.list({
+      ...(query.q ? { q: query.q } : {}),
+      ...(query.cursor ? { cursor: decodeOptionalCursor(query.cursor) } : {}),
+      limit: query.limit,
+    });
+    return mapPage(page, to{{pascalCase name}});
+  }
+
+  async get(id: string): Promise<{{pascalCase name}}> {
+    return to{{pascalCase name}}(await this.require(id));
+  }
+
+  async create(input: Create{{pascalCase name}}Request): Promise<{{pascalCase name}}> {
+    const created = await this.repo.create(uuidv7(), {
+      name: normalize{{pascalCase name}}Name(input.name),
+      description: input.description ?? null,
+    });
+    return to{{pascalCase name}}(created);
+  }
+
+  async update(id: string, input: Update{{pascalCase name}}Request): Promise<{{pascalCase name}}> {
+    await this.require(id);
+    const updated = await this.repo.update(id, {
+      ...(input.name === undefined ? {} : { name: normalize{{pascalCase name}}Name(input.name) }),
+      ...(input.description === undefined ? {} : { description: input.description }),
+    });
+    return to{{pascalCase name}}(updated);
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.require(id);
+    await this.repo.setDeletedAt(id, new Date());
+  }
+
+  async restore(id: string): Promise<{{pascalCase name}}> {
+    const found = await this.repo.find(id, true);
+    if (!found) throw new AppError(ErrorCode.NOT_FOUND, '{{pascalCase name}} not found');
+    return to{{pascalCase name}}(await this.repo.setDeletedAt(id, null));
+  }
+
+  private async require(id: string): Promise<{{pascalCase name}}Record> {
+    const found = await this.repo.find(id);
+    if (!found) throw new AppError(ErrorCode.NOT_FOUND, '{{pascalCase name}} not found');
+    return found;
+  }
+}

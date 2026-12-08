@@ -1,0 +1,84 @@
+import { ErrorCode, type Paginated } from '@servo/contracts';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { AppError } from '@/core/errors/app-error';
+import { paginate } from '@/core/pagination/cursor';
+import { type {{pascalCase name}}Record } from '../domain/{{kebabCase name}}';
+import {
+  type {{pascalCase name}}Filter,
+  type {{pascalCase name}}Repository,
+  type {{pascalCase name}}Write,
+} from './{{kebabCase name}}.port';
+import { {{pascalCase name}}Service } from './{{kebabCase name}}.service';
+
+class InMemory{{pascalCase name}}Repository implements {{pascalCase name}}Repository {
+  readonly rows = new Map<string, {{pascalCase name}}Record>();
+
+  list(filter: {{pascalCase name}}Filter): Promise<Paginated<{{pascalCase name}}Record>> {
+    const rows = [...this.rows.values()]
+      .filter((r) => r.deletedAt === null)
+      .filter((r) => !filter.cursor || r.id > filter.cursor.id)
+      .sort((a, b) => a.id.localeCompare(b.id))
+      .slice(0, filter.limit + 1);
+    return Promise.resolve(paginate(rows, filter.limit, (r) => ({ id: r.id })));
+  }
+
+  find(id: string, includeDeleted = false): Promise<{{pascalCase name}}Record | null> {
+    const row = this.rows.get(id);
+    return Promise.resolve(row && (includeDeleted || row.deletedAt === null) ? row : null);
+  }
+
+  create(id: string, data: {{pascalCase name}}Write): Promise<{{pascalCase name}}Record> {
+    const now = new Date();
+    const row = { id, ...data, createdAt: now, updatedAt: now, deletedAt: null };
+    this.rows.set(id, row);
+    return Promise.resolve(row);
+  }
+
+  update(id: string, data: Partial<{{pascalCase name}}Write>): Promise<{{pascalCase name}}Record> {
+    const row = { ...this.must(id), ...data, updatedAt: new Date() };
+    this.rows.set(id, row);
+    return Promise.resolve(row);
+  }
+
+  setDeletedAt(id: string, deletedAt: Date | null): Promise<{{pascalCase name}}Record> {
+    const row = { ...this.must(id), deletedAt };
+    this.rows.set(id, row);
+    return Promise.resolve(row);
+  }
+
+  private must(id: string): {{pascalCase name}}Record {
+    const row = this.rows.get(id);
+    if (!row) throw new Error(`missing ${id}`);
+    return row;
+  }
+}
+
+describe('{{pascalCase name}}Service', () => {
+  let repo: InMemory{{pascalCase name}}Repository;
+  let service: {{pascalCase name}}Service;
+
+  beforeEach(() => {
+    repo = new InMemory{{pascalCase name}}Repository();
+    service = new {{pascalCase name}}Service(repo);
+  });
+
+  it('creates with a trimmed name and lists it', async () => {
+    const created = await service.create({ name: '  First  ' });
+    expect(created.name).toBe('First');
+    const page = await service.list({ limit: 20 });
+    expect(page.items.map((i) => i.id)).toEqual([created.id]);
+    expect(page.nextCursor).toBeNull();
+  });
+
+  it('soft deletes and restores', async () => {
+    const created = await service.create({ name: 'Temp' });
+    await service.remove(created.id);
+    await expect(service.get(created.id)).rejects.toMatchObject({ code: ErrorCode.NOT_FOUND });
+    await service.restore(created.id);
+    await expect(service.get(created.id)).resolves.toMatchObject({ id: created.id });
+  });
+
+  it('rejects unknown ids with NOT_FOUND', async () => {
+    await expect(service.update('missing', { name: 'x' })).rejects.toBeInstanceOf(AppError);
+  });
+});

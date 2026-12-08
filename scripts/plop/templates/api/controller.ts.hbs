@@ -1,0 +1,63 @@
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import {
+  {{pascalCase name}}QuerySchema,
+  {{pascalCase name}}Schema,
+  Create{{pascalCase name}}RequestSchema,
+  MANAGEMENT_ROLES,
+  paginated,
+  Update{{pascalCase name}}RequestSchema,
+} from '@servo/contracts';
+import { createZodDto, ZodResponse } from 'nestjs-zod';
+import { Roles } from '@/core/auth/decorators';
+import { {{pascalCase name}}Service } from '../application/{{kebabCase name}}.service';
+
+class {{pascalCase name}}Dto extends createZodDto({{pascalCase name}}Schema) {}
+class {{pascalCase name}}PageDto extends createZodDto(paginated({{pascalCase name}}Schema)) {}
+class {{pascalCase name}}QueryDto extends createZodDto({{pascalCase name}}QuerySchema) {}
+class Create{{pascalCase name}}Dto extends createZodDto(Create{{pascalCase name}}RequestSchema) {}
+class Update{{pascalCase name}}Dto extends createZodDto(Update{{pascalCase name}}RequestSchema) {}
+
+/** Routes under `/api/v1/{{kebabCase name}}`. Adjust `@Roles` / `@Public` to the feature's rules. */
+@ApiTags('{{kebabCase name}}')
+@Roles(...MANAGEMENT_ROLES)
+@Controller('{{kebabCase name}}')
+export class {{pascalCase name}}Controller {
+  constructor(private readonly service: {{pascalCase name}}Service) {}
+
+  @Get()
+  @ZodResponse({ type: {{pascalCase name}}PageDto })
+  list(@Query() query: {{pascalCase name}}QueryDto) {
+    return this.service.list(query);
+  }
+
+  @Get(':id')
+  @ZodResponse({ type: {{pascalCase name}}Dto })
+  get(@Param('id', ParseUUIDPipe) id: string) {
+    return this.service.get(id);
+  }
+
+  @Post()
+  @ZodResponse({ status: 201, type: {{pascalCase name}}Dto })
+  create(@Body() body: Create{{pascalCase name}}Dto) {
+    return this.service.create(body);
+  }
+
+  @Patch(':id')
+  @ZodResponse({ type: {{pascalCase name}}Dto })
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() body: Update{{pascalCase name}}Dto) {
+    return this.service.update(id, body);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  async remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.service.remove(id);
+  }
+
+  @Post(':id/restore')
+  @ZodResponse({ status: 201, type: {{pascalCase name}}Dto })
+  restore(@Param('id', ParseUUIDPipe) id: string) {
+    return this.service.restore(id);
+  }
+}

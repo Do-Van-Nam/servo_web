@@ -11,7 +11,7 @@ UI tiếng Việt mặc định (`vi`, không prefix URL), tiếng Anh dưới `
 ## Lệnh
 
 ```bash
-pnpm infra:up                      # docker: postgres, redis, minio, mailpit
+pnpm infra:up                      # docker: postgres, redis, S3 (RustFS), mailpit
 pnpm db:migrate && pnpm db:seed
 pnpm dev                           # web :3000, api :4000
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
@@ -40,7 +40,7 @@ Hết mỗi thay đổi: chạy `typecheck`, `lint`, `test` của package bị �
 - File: `kebab-case.ts`; class `PascalCase`; use case `<verb>-<noun>.use-case.ts` → `class VerbNounUseCase { execute() }`.
 - Port: `<name>.port.ts` + DI token `export const X = Symbol('X')`; Prisma repo `prisma-<name>.repository.ts`.
 - Controller route theo `docs/DESIGN_ANALYSIS.md §7`, `@ApiTags('<feature>')`, operationId `<Controller>_<method>` (orval đặt tên hook theo đó).
-- Web: component `PascalCase.tsx`, hook `use-xxx.ts`, mỗi feature có `index.ts` là API công khai.
+- Web: file `kebab-case.tsx` (export component `PascalCase`), hook `use-xxx.ts`, mỗi feature có `index.ts` là API công khai.
 - Test: `*.spec.ts` (api, vitest), `*.test.ts(x)` (web/packages), e2e API `test/e2e/*.e2e-spec.ts`, Playwright `apps/web/e2e/*.spec.ts`.
 
 ## Thêm tính năng

@@ -1,0 +1,19 @@
+import { ErrorCode } from '@servo/contracts';
+import { DomainError } from '@/core/errors/app-error';
+
+/** {{pascalCase name}} as stored (framework-free: no Nest, no Prisma). */
+export interface {{pascalCase name}}Record {
+  id: string;
+  name: string;
+  description: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+  deletedAt: Date | null;
+}
+
+/** Business rule example: names are trimmed and must not be blank. */
+export function normalize{{pascalCase name}}Name(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed) throw new DomainError(ErrorCode.VALIDATION_FAILED, 'Name must not be blank');
+  return trimmed;
+}

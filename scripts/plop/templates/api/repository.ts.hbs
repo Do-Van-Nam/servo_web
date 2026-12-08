@@ -1,0 +1,49 @@
+import { Injectable } from '@nestjs/common';
+import { type Paginated } from '@servo/contracts';
+import { TransactionHost } from '@/core/database/prisma.service';
+import { paginate } from '@/core/pagination/cursor';
+import { type Prisma } from '@/generated/prisma/client';
+import {
+  type {{pascalCase name}}Filter,
+  type {{pascalCase name}}Repository,
+  type {{pascalCase name}}Write,
+} from '../application/{{kebabCase name}}.port';
+import { type {{pascalCase name}}Record } from '../domain/{{kebabCase name}}';
+
+/** Keyset pagination on the time-ordered UUID v7 id. Joins `UnitOfWork` transactions via TransactionHost. */
+@Injectable()
+export class Prisma{{pascalCase name}}Repository implements {{pascalCase name}}Repository {
+  constructor(private readonly db: TransactionHost) {}
+
+  async list(filter: {{pascalCase name}}Filter): Promise<Paginated<{{pascalCase name}}Record>> {
+    const where: Prisma.{{pascalCase name}}WhereInput = {
+      deletedAt: null,
+      ...(filter.q ? { name: { contains: filter.q, mode: 'insensitive' } } : {}),
+      ...(filter.cursor ? { id: { gt: filter.cursor.id } } : {}),
+    };
+    const rows = await this.db.client.{{camelCase name}}.findMany({
+      where,
+      orderBy: { id: 'asc' },
+      take: filter.limit + 1,
+    });
+    return paginate(rows, filter.limit, (r) => ({ id: r.id }));
+  }
+
+  find(id: string, includeDeleted = false): Promise<{{pascalCase name}}Record | null> {
+    return this.db.client.{{camelCase name}}.findFirst({
+      where: { id, ...(includeDeleted ? {} : { deletedAt: null }) },
+    });
+  }
+
+  create(id: string, data: {{pascalCase name}}Write): Promise<{{pascalCase name}}Record> {
+    return this.db.client.{{camelCase name}}.create({ data: { id, ...data } });
+  }
+
+  update(id: string, data: Partial<{{pascalCase name}}Write>): Promise<{{pascalCase name}}Record> {
+    return this.db.client.{{camelCase name}}.update({ where: { id }, data });
+  }
+
+  setDeletedAt(id: string, deletedAt: Date | null): Promise<{{pascalCase name}}Record> {
+    return this.db.client.{{camelCase name}}.update({ where: { id }, data: { deletedAt } });
+  }
+}

@@ -1,0 +1,37 @@
+'use client';
+
+import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
+import { EmptyState, ErrorState } from '@/components/ui/feedback';
+
+export interface {{pascalCase name}}Row {
+  id: string;
+  name: string;
+  description: string | null;
+}
+
+export interface {{pascalCase name}}ListViewProps {
+  rows: readonly {{pascalCase name}}Row[];
+  loading?: boolean;
+  error?: boolean;
+  onRetry?: () => void;
+  labels: { table: string; name: string; description: string; empty: string; error: string };
+}
+
+/** Presentational list (no API calls) — the container below wires the generated hooks. */
+export function {{pascalCase name}}ListView({ rows, loading, error, onRetry, labels }: {{pascalCase name}}ListViewProps) {
+  if (error) return <ErrorState title={labels.error} {...(onRetry ? { onRetry } : {})} />;
+  const columns: DataTableColumn<{{pascalCase name}}Row>[] = [
+    { id: 'name', header: labels.name, cell: (r) => r.name, sortValue: (r) => r.name },
+    { id: 'description', header: labels.description, cell: (r) => r.description ?? '—' },
+  ];
+  return (
+    <DataTable
+      columns={columns}
+      rows={rows}
+      rowKey={(r) => r.id}
+      label={labels.table}
+      loading={loading ?? false}
+      empty={<EmptyState title={labels.empty} />}
+    />
+  );
+}

@@ -1,0 +1,26 @@
+'use client';
+
+import {
+  get{{pascalCase name}}ListQueryKey,
+  use{{pascalCase name}}List,
+  use{{pascalCase name}}Remove,
+  use{{pascalCase name}}Restore,
+} from '@servo/api-client';
+import { useQueryClient } from '@tanstack/react-query';
+
+/**
+ * Thin wrappers over the orval hooks generated from the `{{kebabCase name}}` OpenAPI tag
+ * (operationIds `{{pascalCase name}}_list`, `{{pascalCase name}}_remove`…). Run `pnpm gen:api`
+ * after `pnpm gen:feature` so these imports exist.
+ */
+export function use{{pascalCase name}}Items(q?: string) {
+  return use{{pascalCase name}}List(q ? { q } : undefined);
+}
+
+export function useDelete{{pascalCase name}}() {
+  const queryClient = useQueryClient();
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: get{{pascalCase name}}ListQueryKey() });
+  const remove = use{{pascalCase name}}Remove({ mutation: { onSuccess: invalidate } });
+  const restore = use{{pascalCase name}}Restore({ mutation: { onSuccess: invalidate } });
+  return { remove, restore };
+}

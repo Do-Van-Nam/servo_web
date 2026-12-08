@@ -1,0 +1,25 @@
+import { type Paginated } from '@servo/contracts';
+import { type CursorPayload } from '@/core/pagination/cursor';
+import { type {{pascalCase name}}Record } from '../domain/{{kebabCase name}}';
+
+export interface {{pascalCase name}}Filter {
+  q?: string;
+  cursor?: CursorPayload;
+  limit: number;
+}
+
+export interface {{pascalCase name}}Write {
+  name: string;
+  description: string | null;
+}
+
+/** Port implemented by `infrastructure/prisma-{{kebabCase name}}.repository.ts`. */
+export interface {{pascalCase name}}Repository {
+  list(filter: {{pascalCase name}}Filter): Promise<Paginated<{{pascalCase name}}Record>>;
+  find(id: string, includeDeleted?: boolean): Promise<{{pascalCase name}}Record | null>;
+  create(id: string, data: {{pascalCase name}}Write): Promise<{{pascalCase name}}Record>;
+  update(id: string, data: Partial<{{pascalCase name}}Write>): Promise<{{pascalCase name}}Record>;
+  setDeletedAt(id: string, deletedAt: Date | null): Promise<{{pascalCase name}}Record>;
+}
+
+export const {{constantCase name}}_REPOSITORY = Symbol('{{pascalCase name}}Repository');

@@ -20,7 +20,7 @@ export interface PresignedPut {
   expiresAt: string;
 }
 
-/** S3-compatible object storage (MinIO in dev). Browsers upload directly with presigned URLs. */
+/** S3-compatible object storage (RustFS in dev). Browsers upload directly with presigned URLs. */
 @Injectable()
 export class StorageService implements OnApplicationShutdown {
   private readonly client: S3Client;

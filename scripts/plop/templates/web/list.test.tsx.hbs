@@ -1,0 +1,17 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { {{pascalCase name}}ListView } from './{{kebabCase name}}-list';
+
+const labels = { table: 'Items', name: 'Name', description: 'Description', empty: 'Nothing yet', error: 'Failed' };
+
+describe('{{pascalCase name}}ListView', () => {
+  it('renders rows', () => {
+    render(<{{pascalCase name}}ListView rows={[{ id: '1', name: 'First', description: null }]} labels={labels} />);
+    expect(screen.getByText('First')).toBeInTheDocument();
+  });
+
+  it('renders the empty state', () => {
+    render(<{{pascalCase name}}ListView rows={[]} labels={labels} />);
+    expect(screen.getByText('Nothing yet')).toBeInTheDocument();
+  });
+});

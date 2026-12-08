@@ -1,0 +1,25 @@
+import { z } from 'zod';
+import { CursorQuerySchema, IdSchema, IsoDateTimeSchema } from './common';
+
+export const {{pascalCase name}}Schema = z.object({
+  id: IdSchema,
+  name: z.string(),
+  description: z.string().nullable(),
+  createdAt: IsoDateTimeSchema,
+  updatedAt: IsoDateTimeSchema,
+});
+export type {{pascalCase name}} = z.infer<typeof {{pascalCase name}}Schema>;
+
+export const {{pascalCase name}}QuerySchema = CursorQuerySchema.extend({
+  q: z.string().trim().max(80).optional(),
+});
+export type {{pascalCase name}}Query = z.infer<typeof {{pascalCase name}}QuerySchema>;
+
+export const Create{{pascalCase name}}RequestSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  description: z.string().trim().max(1000).nullable().optional(),
+});
+export type Create{{pascalCase name}}Request = z.infer<typeof Create{{pascalCase name}}RequestSchema>;
+
+export const Update{{pascalCase name}}RequestSchema = Create{{pascalCase name}}RequestSchema.partial();
+export type Update{{pascalCase name}}Request = z.infer<typeof Update{{pascalCase name}}RequestSchema>;
