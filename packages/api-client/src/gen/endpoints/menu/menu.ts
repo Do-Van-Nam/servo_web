@@ -6,16 +6,20 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
@@ -288,77 +292,51 @@ export const menuCreate = async (createDishDto: CreateDishDto, options?: Paramet
 
 
 
-export const getMenuCreateQueryKey = (createDishDto?: CreateDishDto,) => {
-    return [
-    'POST', `/api/v1/dishes`, createDishDto
-    ] as const;
+export const getMenuCreateMutationKey = () => ['menuCreate'] as const;
+
+export const getMenuCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof menuCreate>>, TError,MenuCreateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof menuCreate>>, TError,MenuCreateMutationVariables, TContext> => {
+
+const mutationKey = getMenuCreateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof menuCreate>>, MenuCreateMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  menuCreate(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MenuCreateMutationResult = NonNullable<Awaited<ReturnType<typeof menuCreate>>>
+    export type MenuCreateMutationBody = CreateDishDto
+    export type MenuCreateMutationError = unknown
+    export type MenuCreateMutationVariables = {data: CreateDishDto}
+
+    export const useMenuCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof menuCreate>>, TError,MenuCreateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof menuCreate>>,
+        TError,
+        MenuCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMenuCreateMutationOptions(options), queryClient);
     }
-
-
-export const getMenuCreateQueryOptions = <TData = Awaited<ReturnType<typeof menuCreate>>, TError = unknown>(createDishDto: CreateDishDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuCreate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getMenuCreateQueryKey(createDishDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof menuCreate>>> = ({ signal }) => menuCreate(createDishDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof menuCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type MenuCreateQueryResult = NonNullable<Awaited<ReturnType<typeof menuCreate>>>
-export type MenuCreateQueryError = unknown
-
-
-export function useMenuCreate<TData = Awaited<ReturnType<typeof menuCreate>>, TError = unknown>(
- createDishDto: CreateDishDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuCreate>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof menuCreate>>,
-          TError,
-          Awaited<ReturnType<typeof menuCreate>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMenuCreate<TData = Awaited<ReturnType<typeof menuCreate>>, TError = unknown>(
- createDishDto: CreateDishDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuCreate>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof menuCreate>>,
-          TError,
-          Awaited<ReturnType<typeof menuCreate>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMenuCreate<TData = Awaited<ReturnType<typeof menuCreate>>, TError = unknown>(
- createDishDto: CreateDishDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuCreate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMenuCreate<TData = Awaited<ReturnType<typeof menuCreate>>, TError = unknown>(
- createDishDto: CreateDishDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuCreate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getMenuCreateQueryOptions(createDishDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getMenuDishUrl = (id: string,) => {
+    export const getMenuDishUrl = (id: string,) => {
 
 
 
@@ -475,83 +453,51 @@ export const menuUpdate = async (id: string,
 
 
 
-export const getMenuUpdateQueryKey = (id: string,
-    updateDishDto?: UpdateDishDto,) => {
-    return [
-    'PATCH', `/api/v1/dishes/${id}`, updateDishDto
-    ] as const;
+export const getMenuUpdateMutationKey = () => ['menuUpdate'] as const;
+
+export const getMenuUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof menuUpdate>>, TError,MenuUpdateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof menuUpdate>>, TError,MenuUpdateMutationVariables, TContext> => {
+
+const mutationKey = getMenuUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof menuUpdate>>, MenuUpdateMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  menuUpdate(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MenuUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof menuUpdate>>>
+    export type MenuUpdateMutationBody = UpdateDishDto
+    export type MenuUpdateMutationError = unknown
+    export type MenuUpdateMutationVariables = {id: string;data: UpdateDishDto}
+
+    export const useMenuUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof menuUpdate>>, TError,MenuUpdateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof menuUpdate>>,
+        TError,
+        MenuUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMenuUpdateMutationOptions(options), queryClient);
     }
-
-
-export const getMenuUpdateQueryOptions = <TData = Awaited<ReturnType<typeof menuUpdate>>, TError = unknown>(id: string,
-    updateDishDto: UpdateDishDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuUpdate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getMenuUpdateQueryKey(id,updateDishDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof menuUpdate>>> = ({ signal }) => menuUpdate(id,updateDishDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof menuUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type MenuUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof menuUpdate>>>
-export type MenuUpdateQueryError = unknown
-
-
-export function useMenuUpdate<TData = Awaited<ReturnType<typeof menuUpdate>>, TError = unknown>(
- id: string,
-    updateDishDto: UpdateDishDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuUpdate>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof menuUpdate>>,
-          TError,
-          Awaited<ReturnType<typeof menuUpdate>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMenuUpdate<TData = Awaited<ReturnType<typeof menuUpdate>>, TError = unknown>(
- id: string,
-    updateDishDto: UpdateDishDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuUpdate>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof menuUpdate>>,
-          TError,
-          Awaited<ReturnType<typeof menuUpdate>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMenuUpdate<TData = Awaited<ReturnType<typeof menuUpdate>>, TError = unknown>(
- id: string,
-    updateDishDto: UpdateDishDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuUpdate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMenuUpdate<TData = Awaited<ReturnType<typeof menuUpdate>>, TError = unknown>(
- id: string,
-    updateDishDto: UpdateDishDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuUpdate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getMenuUpdateQueryOptions(id,updateDishDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getMenuRemoveUrl = (id: string,) => {
+    export const getMenuRemoveUrl = (id: string,) => {
 
 
 
@@ -574,77 +520,51 @@ export const menuRemove = async (id: string, options?: Parameters<typeof customF
 
 
 
-export const getMenuRemoveQueryKey = (id: string,) => {
-    return [
-    'DELETE', `/api/v1/dishes/${id}`
-    ] as const;
+export const getMenuRemoveMutationKey = () => ['menuRemove'] as const;
+
+export const getMenuRemoveMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof menuRemove>>, TError,MenuRemoveMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof menuRemove>>, TError,MenuRemoveMutationVariables, TContext> => {
+
+const mutationKey = getMenuRemoveMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof menuRemove>>, MenuRemoveMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  menuRemove(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MenuRemoveMutationResult = NonNullable<Awaited<ReturnType<typeof menuRemove>>>
+
+    export type MenuRemoveMutationError = unknown
+    export type MenuRemoveMutationVariables = {id: string}
+
+    export const useMenuRemove = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof menuRemove>>, TError,MenuRemoveMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof menuRemove>>,
+        TError,
+        MenuRemoveMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMenuRemoveMutationOptions(options), queryClient);
     }
-
-
-export const getMenuRemoveQueryOptions = <TData = Awaited<ReturnType<typeof menuRemove>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuRemove>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getMenuRemoveQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof menuRemove>>> = ({ signal }) => menuRemove(id, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof menuRemove>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type MenuRemoveQueryResult = NonNullable<Awaited<ReturnType<typeof menuRemove>>>
-export type MenuRemoveQueryError = unknown
-
-
-export function useMenuRemove<TData = Awaited<ReturnType<typeof menuRemove>>, TError = unknown>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuRemove>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof menuRemove>>,
-          TError,
-          Awaited<ReturnType<typeof menuRemove>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMenuRemove<TData = Awaited<ReturnType<typeof menuRemove>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuRemove>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof menuRemove>>,
-          TError,
-          Awaited<ReturnType<typeof menuRemove>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMenuRemove<TData = Awaited<ReturnType<typeof menuRemove>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuRemove>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMenuRemove<TData = Awaited<ReturnType<typeof menuRemove>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuRemove>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getMenuRemoveQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getMenuStockUrl = (id: string,) => {
+    export const getMenuStockUrl = (id: string,) => {
 
 
 
@@ -668,83 +588,51 @@ export const menuStock = async (id: string,
 
 
 
-export const getMenuStockQueryKey = (id: string,
-    updateStockDto?: UpdateStockDto,) => {
-    return [
-    'PATCH', `/api/v1/dishes/${id}/stock`, updateStockDto
-    ] as const;
+export const getMenuStockMutationKey = () => ['menuStock'] as const;
+
+export const getMenuStockMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof menuStock>>, TError,MenuStockMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof menuStock>>, TError,MenuStockMutationVariables, TContext> => {
+
+const mutationKey = getMenuStockMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof menuStock>>, MenuStockMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  menuStock(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MenuStockMutationResult = NonNullable<Awaited<ReturnType<typeof menuStock>>>
+    export type MenuStockMutationBody = UpdateStockDto
+    export type MenuStockMutationError = unknown
+    export type MenuStockMutationVariables = {id: string;data: UpdateStockDto}
+
+    export const useMenuStock = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof menuStock>>, TError,MenuStockMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof menuStock>>,
+        TError,
+        MenuStockMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMenuStockMutationOptions(options), queryClient);
     }
-
-
-export const getMenuStockQueryOptions = <TData = Awaited<ReturnType<typeof menuStock>>, TError = unknown>(id: string,
-    updateStockDto: UpdateStockDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuStock>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getMenuStockQueryKey(id,updateStockDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof menuStock>>> = ({ signal }) => menuStock(id,updateStockDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof menuStock>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type MenuStockQueryResult = NonNullable<Awaited<ReturnType<typeof menuStock>>>
-export type MenuStockQueryError = unknown
-
-
-export function useMenuStock<TData = Awaited<ReturnType<typeof menuStock>>, TError = unknown>(
- id: string,
-    updateStockDto: UpdateStockDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuStock>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof menuStock>>,
-          TError,
-          Awaited<ReturnType<typeof menuStock>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMenuStock<TData = Awaited<ReturnType<typeof menuStock>>, TError = unknown>(
- id: string,
-    updateStockDto: UpdateStockDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuStock>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof menuStock>>,
-          TError,
-          Awaited<ReturnType<typeof menuStock>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMenuStock<TData = Awaited<ReturnType<typeof menuStock>>, TError = unknown>(
- id: string,
-    updateStockDto: UpdateStockDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuStock>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMenuStock<TData = Awaited<ReturnType<typeof menuStock>>, TError = unknown>(
- id: string,
-    updateStockDto: UpdateStockDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuStock>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getMenuStockQueryOptions(id,updateStockDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getMenuRestoreUrl = (id: string,) => {
+    export const getMenuRestoreUrl = (id: string,) => {
 
 
 
@@ -767,73 +655,47 @@ export const menuRestore = async (id: string, options?: Parameters<typeof custom
 
 
 
-export const getMenuRestoreQueryKey = (id: string,) => {
-    return [
-    'POST', `/api/v1/dishes/${id}/restore`
-    ] as const;
+export const getMenuRestoreMutationKey = () => ['menuRestore'] as const;
+
+export const getMenuRestoreMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof menuRestore>>, TError,MenuRestoreMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof menuRestore>>, TError,MenuRestoreMutationVariables, TContext> => {
+
+const mutationKey = getMenuRestoreMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof menuRestore>>, MenuRestoreMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  menuRestore(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MenuRestoreMutationResult = NonNullable<Awaited<ReturnType<typeof menuRestore>>>
+
+    export type MenuRestoreMutationError = unknown
+    export type MenuRestoreMutationVariables = {id: string}
+
+    export const useMenuRestore = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof menuRestore>>, TError,MenuRestoreMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof menuRestore>>,
+        TError,
+        MenuRestoreMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMenuRestoreMutationOptions(options), queryClient);
     }
-
-
-export const getMenuRestoreQueryOptions = <TData = Awaited<ReturnType<typeof menuRestore>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuRestore>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getMenuRestoreQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof menuRestore>>> = ({ signal }) => menuRestore(id, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof menuRestore>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type MenuRestoreQueryResult = NonNullable<Awaited<ReturnType<typeof menuRestore>>>
-export type MenuRestoreQueryError = unknown
-
-
-export function useMenuRestore<TData = Awaited<ReturnType<typeof menuRestore>>, TError = unknown>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuRestore>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof menuRestore>>,
-          TError,
-          Awaited<ReturnType<typeof menuRestore>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMenuRestore<TData = Awaited<ReturnType<typeof menuRestore>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuRestore>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof menuRestore>>,
-          TError,
-          Awaited<ReturnType<typeof menuRestore>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMenuRestore<TData = Awaited<ReturnType<typeof menuRestore>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuRestore>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMenuRestore<TData = Awaited<ReturnType<typeof menuRestore>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof menuRestore>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getMenuRestoreQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

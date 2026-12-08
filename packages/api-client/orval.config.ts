@@ -18,7 +18,7 @@ export default defineConfig({
       override: {
         mutator: { path: './src/fetcher.ts', name: 'customFetch' },
         fetch: { includeHttpResponseReturnType: false },
-        query: { useQuery: true, useInfinite: false, useSuspenseQuery: false },
+        query: { useInfinite: false, useSuspenseQuery: false },
       },
     },
     hooks: { afterAllFilesWrite: 'node ./scripts/write-gen-index.mjs' },

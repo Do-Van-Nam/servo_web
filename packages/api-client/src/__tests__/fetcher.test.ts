@@ -47,6 +47,12 @@ describe('customFetch', () => {
     expect(fetchMock.mock.calls[0]?.[1]?.credentials).toBe('include');
   });
 
+  it('does not duplicate the version prefix of generated paths', async () => {
+    fetchMock.mockResolvedValueOnce(json(200, { ok: true }));
+    await customFetch('/api/v1/dishes?limit=5');
+    expect(callUrl(fetchMock, 0)).toBe('http://api.test/api/v1/dishes?limit=5');
+  });
+
   it('adds the CSRF header to unsafe methods only', async () => {
     fetchMock.mockImplementation(() => Promise.resolve(json(200, {})));
     await customFetch('/dishes');

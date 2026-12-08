@@ -6,16 +6,20 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
@@ -278,77 +282,51 @@ export const settingsUpdateRestaurant = async (updateRestaurantInfoDto: UpdateRe
 
 
 
-export const getSettingsUpdateRestaurantQueryKey = (updateRestaurantInfoDto?: UpdateRestaurantInfoDto,) => {
-    return [
-    'PUT', `/api/v1/settings/restaurant`, updateRestaurantInfoDto
-    ] as const;
+export const getSettingsUpdateRestaurantMutationKey = () => ['settingsUpdateRestaurant'] as const;
+
+export const getSettingsUpdateRestaurantMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof settingsUpdateRestaurant>>, TError,SettingsUpdateRestaurantMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof settingsUpdateRestaurant>>, TError,SettingsUpdateRestaurantMutationVariables, TContext> => {
+
+const mutationKey = getSettingsUpdateRestaurantMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof settingsUpdateRestaurant>>, SettingsUpdateRestaurantMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  settingsUpdateRestaurant(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SettingsUpdateRestaurantMutationResult = NonNullable<Awaited<ReturnType<typeof settingsUpdateRestaurant>>>
+    export type SettingsUpdateRestaurantMutationBody = UpdateRestaurantInfoDto
+    export type SettingsUpdateRestaurantMutationError = unknown
+    export type SettingsUpdateRestaurantMutationVariables = {data: UpdateRestaurantInfoDto}
+
+    export const useSettingsUpdateRestaurant = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof settingsUpdateRestaurant>>, TError,SettingsUpdateRestaurantMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof settingsUpdateRestaurant>>,
+        TError,
+        SettingsUpdateRestaurantMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSettingsUpdateRestaurantMutationOptions(options), queryClient);
     }
-
-
-export const getSettingsUpdateRestaurantQueryOptions = <TData = Awaited<ReturnType<typeof settingsUpdateRestaurant>>, TError = unknown>(updateRestaurantInfoDto: UpdateRestaurantInfoDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof settingsUpdateRestaurant>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getSettingsUpdateRestaurantQueryKey(updateRestaurantInfoDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof settingsUpdateRestaurant>>> = ({ signal }) => settingsUpdateRestaurant(updateRestaurantInfoDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof settingsUpdateRestaurant>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type SettingsUpdateRestaurantQueryResult = NonNullable<Awaited<ReturnType<typeof settingsUpdateRestaurant>>>
-export type SettingsUpdateRestaurantQueryError = unknown
-
-
-export function useSettingsUpdateRestaurant<TData = Awaited<ReturnType<typeof settingsUpdateRestaurant>>, TError = unknown>(
- updateRestaurantInfoDto: UpdateRestaurantInfoDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof settingsUpdateRestaurant>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof settingsUpdateRestaurant>>,
-          TError,
-          Awaited<ReturnType<typeof settingsUpdateRestaurant>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSettingsUpdateRestaurant<TData = Awaited<ReturnType<typeof settingsUpdateRestaurant>>, TError = unknown>(
- updateRestaurantInfoDto: UpdateRestaurantInfoDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof settingsUpdateRestaurant>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof settingsUpdateRestaurant>>,
-          TError,
-          Awaited<ReturnType<typeof settingsUpdateRestaurant>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSettingsUpdateRestaurant<TData = Awaited<ReturnType<typeof settingsUpdateRestaurant>>, TError = unknown>(
- updateRestaurantInfoDto: UpdateRestaurantInfoDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof settingsUpdateRestaurant>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSettingsUpdateRestaurant<TData = Awaited<ReturnType<typeof settingsUpdateRestaurant>>, TError = unknown>(
- updateRestaurantInfoDto: UpdateRestaurantInfoDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof settingsUpdateRestaurant>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getSettingsUpdateRestaurantQueryOptions(updateRestaurantInfoDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getSettingsGetKitchenUrl = () => {
+    export const getSettingsGetKitchenUrl = () => {
 
 
 
@@ -464,73 +442,47 @@ export const settingsUpdateKitchen = async (kitchenSettingsDto: KitchenSettingsD
 
 
 
-export const getSettingsUpdateKitchenQueryKey = (kitchenSettingsDto?: KitchenSettingsDto,) => {
-    return [
-    'PUT', `/api/v1/settings/kitchen`, kitchenSettingsDto
-    ] as const;
+export const getSettingsUpdateKitchenMutationKey = () => ['settingsUpdateKitchen'] as const;
+
+export const getSettingsUpdateKitchenMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof settingsUpdateKitchen>>, TError,SettingsUpdateKitchenMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof settingsUpdateKitchen>>, TError,SettingsUpdateKitchenMutationVariables, TContext> => {
+
+const mutationKey = getSettingsUpdateKitchenMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof settingsUpdateKitchen>>, SettingsUpdateKitchenMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  settingsUpdateKitchen(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SettingsUpdateKitchenMutationResult = NonNullable<Awaited<ReturnType<typeof settingsUpdateKitchen>>>
+    export type SettingsUpdateKitchenMutationBody = KitchenSettingsDto
+    export type SettingsUpdateKitchenMutationError = unknown
+    export type SettingsUpdateKitchenMutationVariables = {data: KitchenSettingsDto}
+
+    export const useSettingsUpdateKitchen = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof settingsUpdateKitchen>>, TError,SettingsUpdateKitchenMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof settingsUpdateKitchen>>,
+        TError,
+        SettingsUpdateKitchenMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSettingsUpdateKitchenMutationOptions(options), queryClient);
     }
-
-
-export const getSettingsUpdateKitchenQueryOptions = <TData = Awaited<ReturnType<typeof settingsUpdateKitchen>>, TError = unknown>(kitchenSettingsDto: KitchenSettingsDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof settingsUpdateKitchen>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getSettingsUpdateKitchenQueryKey(kitchenSettingsDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof settingsUpdateKitchen>>> = ({ signal }) => settingsUpdateKitchen(kitchenSettingsDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof settingsUpdateKitchen>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type SettingsUpdateKitchenQueryResult = NonNullable<Awaited<ReturnType<typeof settingsUpdateKitchen>>>
-export type SettingsUpdateKitchenQueryError = unknown
-
-
-export function useSettingsUpdateKitchen<TData = Awaited<ReturnType<typeof settingsUpdateKitchen>>, TError = unknown>(
- kitchenSettingsDto: KitchenSettingsDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof settingsUpdateKitchen>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof settingsUpdateKitchen>>,
-          TError,
-          Awaited<ReturnType<typeof settingsUpdateKitchen>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSettingsUpdateKitchen<TData = Awaited<ReturnType<typeof settingsUpdateKitchen>>, TError = unknown>(
- kitchenSettingsDto: KitchenSettingsDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof settingsUpdateKitchen>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof settingsUpdateKitchen>>,
-          TError,
-          Awaited<ReturnType<typeof settingsUpdateKitchen>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSettingsUpdateKitchen<TData = Awaited<ReturnType<typeof settingsUpdateKitchen>>, TError = unknown>(
- kitchenSettingsDto: KitchenSettingsDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof settingsUpdateKitchen>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useSettingsUpdateKitchen<TData = Awaited<ReturnType<typeof settingsUpdateKitchen>>, TError = unknown>(
- kitchenSettingsDto: KitchenSettingsDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof settingsUpdateKitchen>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getSettingsUpdateKitchenQueryOptions(kitchenSettingsDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

@@ -2,7 +2,7 @@
 
 import { type ReactNode } from 'react';
 import { SiteHeader } from '@/components/layout/site-header';
-import { useCart } from '../hooks/use-cart';
+import { useCart } from '@/core/cart';
 
 /** Site header wired to the website cart count. */
 export function CartAwareSiteHeader({ userSlot }: { userSlot?: ReactNode }) {

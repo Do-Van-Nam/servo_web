@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
-import { type CartLine, type CartScope, cartStore } from '../lib/cart-store';
+import { type CartLine, type CartScope, cartStore } from './cart-store';
 
 export interface UseCart {
   lines: readonly CartLine[];

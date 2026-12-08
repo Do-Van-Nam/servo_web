@@ -6,18 +6,13 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
-  useQuery
+  useMutation
 } from '@tanstack/react-query';
 import type {
-  DataTag,
-  DefinedInitialDataOptions,
-  DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
-  QueryFunction,
-  QueryKey,
-  UndefinedInitialDataOptions,
-  UseQueryOptions,
-  UseQueryResult
+  UseMutationOptions,
+  UseMutationResult
 } from '@tanstack/react-query';
 
 import type {
@@ -52,21 +47,6 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
 };
 
 
-const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
-  const result = { queryKey } as T & { queryKey: K };
-  for (const key of Object.keys(query)) {
-    // The explicit queryKey always wins, matching the previous
-    // `{ ...query, queryKey }` spread where it was set last.
-    if (key === 'queryKey') continue;
-    Object.defineProperty(result, key, {
-      enumerable: true,
-      configurable: true,
-      get: () => (query as Record<string, unknown>)[key],
-    });
-  }
-  return result;
-};
-
 export const getUploadsCreateUrl = () => {
 
 
@@ -90,73 +70,47 @@ export const uploadsCreate = async (presignUploadDto: PresignUploadDto, options?
 
 
 
-export const getUploadsCreateQueryKey = (presignUploadDto?: PresignUploadDto,) => {
-    return [
-    'POST', `/api/v1/uploads/presign`, presignUploadDto
-    ] as const;
+export const getUploadsCreateMutationKey = () => ['uploadsCreate'] as const;
+
+export const getUploadsCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadsCreate>>, TError,UploadsCreateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof uploadsCreate>>, TError,UploadsCreateMutationVariables, TContext> => {
+
+const mutationKey = getUploadsCreateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof uploadsCreate>>, UploadsCreateMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  uploadsCreate(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UploadsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof uploadsCreate>>>
+    export type UploadsCreateMutationBody = PresignUploadDto
+    export type UploadsCreateMutationError = unknown
+    export type UploadsCreateMutationVariables = {data: PresignUploadDto}
+
+    export const useUploadsCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadsCreate>>, TError,UploadsCreateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof uploadsCreate>>,
+        TError,
+        UploadsCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUploadsCreateMutationOptions(options), queryClient);
     }
-
-
-export const getUploadsCreateQueryOptions = <TData = Awaited<ReturnType<typeof uploadsCreate>>, TError = unknown>(presignUploadDto: PresignUploadDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof uploadsCreate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getUploadsCreateQueryKey(presignUploadDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof uploadsCreate>>> = ({ signal }) => uploadsCreate(presignUploadDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof uploadsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type UploadsCreateQueryResult = NonNullable<Awaited<ReturnType<typeof uploadsCreate>>>
-export type UploadsCreateQueryError = unknown
-
-
-export function useUploadsCreate<TData = Awaited<ReturnType<typeof uploadsCreate>>, TError = unknown>(
- presignUploadDto: PresignUploadDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof uploadsCreate>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof uploadsCreate>>,
-          TError,
-          Awaited<ReturnType<typeof uploadsCreate>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUploadsCreate<TData = Awaited<ReturnType<typeof uploadsCreate>>, TError = unknown>(
- presignUploadDto: PresignUploadDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof uploadsCreate>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof uploadsCreate>>,
-          TError,
-          Awaited<ReturnType<typeof uploadsCreate>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUploadsCreate<TData = Awaited<ReturnType<typeof uploadsCreate>>, TError = unknown>(
- presignUploadDto: PresignUploadDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof uploadsCreate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUploadsCreate<TData = Awaited<ReturnType<typeof uploadsCreate>>, TError = unknown>(
- presignUploadDto: PresignUploadDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof uploadsCreate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getUploadsCreateQueryOptions(presignUploadDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

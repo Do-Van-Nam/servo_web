@@ -6,16 +6,20 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
@@ -92,77 +96,51 @@ export const paymentsPay = async (createPaymentDto: CreatePaymentDto, options?: 
 
 
 
-export const getPaymentsPayQueryKey = (createPaymentDto?: CreatePaymentDto,) => {
-    return [
-    'POST', `/api/v1/payments`, createPaymentDto
-    ] as const;
+export const getPaymentsPayMutationKey = () => ['paymentsPay'] as const;
+
+export const getPaymentsPayMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof paymentsPay>>, TError,PaymentsPayMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof paymentsPay>>, TError,PaymentsPayMutationVariables, TContext> => {
+
+const mutationKey = getPaymentsPayMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof paymentsPay>>, PaymentsPayMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  paymentsPay(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PaymentsPayMutationResult = NonNullable<Awaited<ReturnType<typeof paymentsPay>>>
+    export type PaymentsPayMutationBody = CreatePaymentDto
+    export type PaymentsPayMutationError = unknown
+    export type PaymentsPayMutationVariables = {data: CreatePaymentDto}
+
+    export const usePaymentsPay = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof paymentsPay>>, TError,PaymentsPayMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof paymentsPay>>,
+        TError,
+        PaymentsPayMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPaymentsPayMutationOptions(options), queryClient);
     }
-
-
-export const getPaymentsPayQueryOptions = <TData = Awaited<ReturnType<typeof paymentsPay>>, TError = unknown>(createPaymentDto: CreatePaymentDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentsPay>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPaymentsPayQueryKey(createPaymentDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof paymentsPay>>> = ({ signal }) => paymentsPay(createPaymentDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof paymentsPay>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PaymentsPayQueryResult = NonNullable<Awaited<ReturnType<typeof paymentsPay>>>
-export type PaymentsPayQueryError = unknown
-
-
-export function usePaymentsPay<TData = Awaited<ReturnType<typeof paymentsPay>>, TError = unknown>(
- createPaymentDto: CreatePaymentDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentsPay>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof paymentsPay>>,
-          TError,
-          Awaited<ReturnType<typeof paymentsPay>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePaymentsPay<TData = Awaited<ReturnType<typeof paymentsPay>>, TError = unknown>(
- createPaymentDto: CreatePaymentDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentsPay>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof paymentsPay>>,
-          TError,
-          Awaited<ReturnType<typeof paymentsPay>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePaymentsPay<TData = Awaited<ReturnType<typeof paymentsPay>>, TError = unknown>(
- createPaymentDto: CreatePaymentDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentsPay>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePaymentsPay<TData = Awaited<ReturnType<typeof paymentsPay>>, TError = unknown>(
- createPaymentDto: CreatePaymentDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentsPay>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPaymentsPayQueryOptions(createPaymentDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getPaymentsGetUrl = (id: string,) => {
+    export const getPaymentsGetUrl = (id: string,) => {
 
 
 
@@ -279,79 +257,47 @@ export const paymentsSend = async (id: string,
 
 
 
-export const getPaymentsSendQueryKey = (id: string,
-    sendReceiptDto?: SendReceiptDto,) => {
-    return [
-    'POST', `/api/v1/payments/${id}/send`, sendReceiptDto
-    ] as const;
+export const getPaymentsSendMutationKey = () => ['paymentsSend'] as const;
+
+export const getPaymentsSendMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof paymentsSend>>, TError,PaymentsSendMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof paymentsSend>>, TError,PaymentsSendMutationVariables, TContext> => {
+
+const mutationKey = getPaymentsSendMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof paymentsSend>>, PaymentsSendMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  paymentsSend(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PaymentsSendMutationResult = NonNullable<Awaited<ReturnType<typeof paymentsSend>>>
+    export type PaymentsSendMutationBody = SendReceiptDto
+    export type PaymentsSendMutationError = unknown
+    export type PaymentsSendMutationVariables = {id: string;data: SendReceiptDto}
+
+    export const usePaymentsSend = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof paymentsSend>>, TError,PaymentsSendMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof paymentsSend>>,
+        TError,
+        PaymentsSendMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPaymentsSendMutationOptions(options), queryClient);
     }
-
-
-export const getPaymentsSendQueryOptions = <TData = Awaited<ReturnType<typeof paymentsSend>>, TError = unknown>(id: string,
-    sendReceiptDto: SendReceiptDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentsSend>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPaymentsSendQueryKey(id,sendReceiptDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof paymentsSend>>> = ({ signal }) => paymentsSend(id,sendReceiptDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof paymentsSend>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PaymentsSendQueryResult = NonNullable<Awaited<ReturnType<typeof paymentsSend>>>
-export type PaymentsSendQueryError = unknown
-
-
-export function usePaymentsSend<TData = Awaited<ReturnType<typeof paymentsSend>>, TError = unknown>(
- id: string,
-    sendReceiptDto: SendReceiptDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentsSend>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof paymentsSend>>,
-          TError,
-          Awaited<ReturnType<typeof paymentsSend>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePaymentsSend<TData = Awaited<ReturnType<typeof paymentsSend>>, TError = unknown>(
- id: string,
-    sendReceiptDto: SendReceiptDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentsSend>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof paymentsSend>>,
-          TError,
-          Awaited<ReturnType<typeof paymentsSend>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePaymentsSend<TData = Awaited<ReturnType<typeof paymentsSend>>, TError = unknown>(
- id: string,
-    sendReceiptDto: SendReceiptDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentsSend>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePaymentsSend<TData = Awaited<ReturnType<typeof paymentsSend>>, TError = unknown>(
- id: string,
-    sendReceiptDto: SendReceiptDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof paymentsSend>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPaymentsSendQueryOptions(id,sendReceiptDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

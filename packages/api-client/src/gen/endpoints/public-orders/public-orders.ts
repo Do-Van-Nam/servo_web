@@ -6,16 +6,20 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
@@ -96,77 +100,51 @@ export const publicOrdersPlaceWebOrder = async (placeWebOrderDto: PlaceWebOrderD
 
 
 
-export const getPublicOrdersPlaceWebOrderQueryKey = (placeWebOrderDto?: PlaceWebOrderDto,) => {
-    return [
-    'POST', `/api/v1/public/orders`, placeWebOrderDto
-    ] as const;
+export const getPublicOrdersPlaceWebOrderMutationKey = () => ['publicOrdersPlaceWebOrder'] as const;
+
+export const getPublicOrdersPlaceWebOrderMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>, TError,PublicOrdersPlaceWebOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>, TError,PublicOrdersPlaceWebOrderMutationVariables, TContext> => {
+
+const mutationKey = getPublicOrdersPlaceWebOrderMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>, PublicOrdersPlaceWebOrderMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  publicOrdersPlaceWebOrder(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PublicOrdersPlaceWebOrderMutationResult = NonNullable<Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>>
+    export type PublicOrdersPlaceWebOrderMutationBody = PlaceWebOrderDto
+    export type PublicOrdersPlaceWebOrderMutationError = unknown
+    export type PublicOrdersPlaceWebOrderMutationVariables = {data: PlaceWebOrderDto}
+
+    export const usePublicOrdersPlaceWebOrder = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>, TError,PublicOrdersPlaceWebOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>,
+        TError,
+        PublicOrdersPlaceWebOrderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPublicOrdersPlaceWebOrderMutationOptions(options), queryClient);
     }
-
-
-export const getPublicOrdersPlaceWebOrderQueryOptions = <TData = Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>, TError = unknown>(placeWebOrderDto: PlaceWebOrderDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPublicOrdersPlaceWebOrderQueryKey(placeWebOrderDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>> = ({ signal }) => publicOrdersPlaceWebOrder(placeWebOrderDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PublicOrdersPlaceWebOrderQueryResult = NonNullable<Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>>
-export type PublicOrdersPlaceWebOrderQueryError = unknown
-
-
-export function usePublicOrdersPlaceWebOrder<TData = Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>, TError = unknown>(
- placeWebOrderDto: PlaceWebOrderDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>,
-          TError,
-          Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePublicOrdersPlaceWebOrder<TData = Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>, TError = unknown>(
- placeWebOrderDto: PlaceWebOrderDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>,
-          TError,
-          Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePublicOrdersPlaceWebOrder<TData = Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>, TError = unknown>(
- placeWebOrderDto: PlaceWebOrderDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePublicOrdersPlaceWebOrder<TData = Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>, TError = unknown>(
- placeWebOrderDto: PlaceWebOrderDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof publicOrdersPlaceWebOrder>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPublicOrdersPlaceWebOrderQueryOptions(placeWebOrderDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getPublicOrdersMineUrl = () => {
+    export const getPublicOrdersMineUrl = () => {
 
 
 

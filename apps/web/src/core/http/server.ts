@@ -14,19 +14,29 @@ export interface ServerFetchOptions extends Omit<RequestInit, 'body'> {
   withCookies?: boolean;
 }
 
+const API_PREFIX = '/api/v1';
+
 /** Absolute URL of an API path for server-side calls. */
 export function apiUrl(path: string): string {
-  return `${env.API_INTERNAL_URL.replace(/\/$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
+  const base = env.API_INTERNAL_URL.replace(/\/$/, '');
+  let rel = path.startsWith('/') ? path : `/${path}`;
+  // Accept generated OpenAPI paths (`getXxxUrl()` → `/api/v1/...`) as well as base-relative ones.
+  if (base.endsWith(API_PREFIX) && (rel === API_PREFIX || rel.startsWith(`${API_PREFIX}/`))) {
+    rel = rel.slice(API_PREFIX.length) || '/';
+  }
+  return `${base}${rel}`;
 }
 
 async function buildHeaders(options: ServerFetchOptions): Promise<Headers> {
   const result = new Headers(options.headers);
   result.set('accept', 'application/json');
   if (options.json !== undefined) result.set('content-type', 'application/json');
-  const incoming = await headers();
-  const requestId = incoming.get(REQUEST_ID_HEADER);
-  if (requestId) result.set(REQUEST_ID_HEADER, requestId);
+  // Request-scoped APIs (`headers()`, `cookies()`) opt the route into dynamic rendering, so
+  // public cacheable calls (`withCookies: false`) skip them and stay usable from ISR pages.
   if (options.withCookies !== false) {
+    const incoming = await headers();
+    const requestId = incoming.get(REQUEST_ID_HEADER);
+    if (requestId) result.set(REQUEST_ID_HEADER, requestId);
     const jar = await cookies();
     const cookieHeader = jar
       .getAll()
@@ -39,10 +49,12 @@ async function buildHeaders(options: ServerFetchOptions): Promise<Headers> {
 
 async function request(path: string, options: ServerFetchOptions): Promise<Response> {
   const { json, withCookies: _withCookies, next, ...init } = options;
+  // Outside the try: Next's dynamic-usage signal from `headers()` must propagate unwrapped.
+  const requestHeaders = await buildHeaders(options);
   try {
     return await fetch(apiUrl(path), {
       ...init,
-      headers: await buildHeaders(options),
+      headers: requestHeaders,
       ...(json !== undefined ? { body: JSON.stringify(json) } : {}),
       ...(next ? { next } : { cache: 'no-store' }),
     });

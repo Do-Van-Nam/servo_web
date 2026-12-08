@@ -6,16 +6,20 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
@@ -195,77 +199,51 @@ export const reservationsCreate = async (createReservationDto: CreateReservation
 
 
 
-export const getReservationsCreateQueryKey = (createReservationDto?: CreateReservationDto,) => {
-    return [
-    'POST', `/api/v1/reservations`, createReservationDto
-    ] as const;
+export const getReservationsCreateMutationKey = () => ['reservationsCreate'] as const;
+
+export const getReservationsCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reservationsCreate>>, TError,ReservationsCreateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reservationsCreate>>, TError,ReservationsCreateMutationVariables, TContext> => {
+
+const mutationKey = getReservationsCreateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reservationsCreate>>, ReservationsCreateMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  reservationsCreate(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReservationsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof reservationsCreate>>>
+    export type ReservationsCreateMutationBody = CreateReservationDto
+    export type ReservationsCreateMutationError = unknown
+    export type ReservationsCreateMutationVariables = {data: CreateReservationDto}
+
+    export const useReservationsCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reservationsCreate>>, TError,ReservationsCreateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reservationsCreate>>,
+        TError,
+        ReservationsCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReservationsCreateMutationOptions(options), queryClient);
     }
-
-
-export const getReservationsCreateQueryOptions = <TData = Awaited<ReturnType<typeof reservationsCreate>>, TError = unknown>(createReservationDto: CreateReservationDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reservationsCreate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getReservationsCreateQueryKey(createReservationDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof reservationsCreate>>> = ({ signal }) => reservationsCreate(createReservationDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof reservationsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ReservationsCreateQueryResult = NonNullable<Awaited<ReturnType<typeof reservationsCreate>>>
-export type ReservationsCreateQueryError = unknown
-
-
-export function useReservationsCreate<TData = Awaited<ReturnType<typeof reservationsCreate>>, TError = unknown>(
- createReservationDto: CreateReservationDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof reservationsCreate>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof reservationsCreate>>,
-          TError,
-          Awaited<ReturnType<typeof reservationsCreate>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useReservationsCreate<TData = Awaited<ReturnType<typeof reservationsCreate>>, TError = unknown>(
- createReservationDto: CreateReservationDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reservationsCreate>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof reservationsCreate>>,
-          TError,
-          Awaited<ReturnType<typeof reservationsCreate>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useReservationsCreate<TData = Awaited<ReturnType<typeof reservationsCreate>>, TError = unknown>(
- createReservationDto: CreateReservationDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reservationsCreate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useReservationsCreate<TData = Awaited<ReturnType<typeof reservationsCreate>>, TError = unknown>(
- createReservationDto: CreateReservationDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reservationsCreate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getReservationsCreateQueryOptions(createReservationDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getReservationsListUrl = (params?: ReservationsListParams,) => {
+    export const getReservationsListUrl = (params?: ReservationsListParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -389,79 +367,47 @@ export const reservationsUpdateStatus = async (id: string,
 
 
 
-export const getReservationsUpdateStatusQueryKey = (id: string,
-    updateReservationStatusDto?: UpdateReservationStatusDto,) => {
-    return [
-    'PATCH', `/api/v1/reservations/${id}/status`, updateReservationStatusDto
-    ] as const;
+export const getReservationsUpdateStatusMutationKey = () => ['reservationsUpdateStatus'] as const;
+
+export const getReservationsUpdateStatusMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reservationsUpdateStatus>>, TError,ReservationsUpdateStatusMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reservationsUpdateStatus>>, TError,ReservationsUpdateStatusMutationVariables, TContext> => {
+
+const mutationKey = getReservationsUpdateStatusMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reservationsUpdateStatus>>, ReservationsUpdateStatusMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  reservationsUpdateStatus(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReservationsUpdateStatusMutationResult = NonNullable<Awaited<ReturnType<typeof reservationsUpdateStatus>>>
+    export type ReservationsUpdateStatusMutationBody = UpdateReservationStatusDto
+    export type ReservationsUpdateStatusMutationError = unknown
+    export type ReservationsUpdateStatusMutationVariables = {id: string;data: UpdateReservationStatusDto}
+
+    export const useReservationsUpdateStatus = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reservationsUpdateStatus>>, TError,ReservationsUpdateStatusMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reservationsUpdateStatus>>,
+        TError,
+        ReservationsUpdateStatusMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReservationsUpdateStatusMutationOptions(options), queryClient);
     }
-
-
-export const getReservationsUpdateStatusQueryOptions = <TData = Awaited<ReturnType<typeof reservationsUpdateStatus>>, TError = unknown>(id: string,
-    updateReservationStatusDto: UpdateReservationStatusDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reservationsUpdateStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getReservationsUpdateStatusQueryKey(id,updateReservationStatusDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof reservationsUpdateStatus>>> = ({ signal }) => reservationsUpdateStatus(id,updateReservationStatusDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof reservationsUpdateStatus>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ReservationsUpdateStatusQueryResult = NonNullable<Awaited<ReturnType<typeof reservationsUpdateStatus>>>
-export type ReservationsUpdateStatusQueryError = unknown
-
-
-export function useReservationsUpdateStatus<TData = Awaited<ReturnType<typeof reservationsUpdateStatus>>, TError = unknown>(
- id: string,
-    updateReservationStatusDto: UpdateReservationStatusDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof reservationsUpdateStatus>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof reservationsUpdateStatus>>,
-          TError,
-          Awaited<ReturnType<typeof reservationsUpdateStatus>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useReservationsUpdateStatus<TData = Awaited<ReturnType<typeof reservationsUpdateStatus>>, TError = unknown>(
- id: string,
-    updateReservationStatusDto: UpdateReservationStatusDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reservationsUpdateStatus>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof reservationsUpdateStatus>>,
-          TError,
-          Awaited<ReturnType<typeof reservationsUpdateStatus>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useReservationsUpdateStatus<TData = Awaited<ReturnType<typeof reservationsUpdateStatus>>, TError = unknown>(
- id: string,
-    updateReservationStatusDto: UpdateReservationStatusDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reservationsUpdateStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useReservationsUpdateStatus<TData = Awaited<ReturnType<typeof reservationsUpdateStatus>>, TError = unknown>(
- id: string,
-    updateReservationStatusDto: UpdateReservationStatusDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reservationsUpdateStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getReservationsUpdateStatusQueryOptions(id,updateReservationStatusDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

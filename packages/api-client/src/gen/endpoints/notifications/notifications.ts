@@ -6,16 +6,20 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
@@ -286,77 +290,51 @@ export const notificationsReadAll = async ( options?: Parameters<typeof customFe
 
 
 
-export const getNotificationsReadAllQueryKey = () => {
-    return [
-    'POST', `/api/v1/notifications/read-all`
-    ] as const;
+export const getNotificationsReadAllMutationKey = () => ['notificationsReadAll'] as const;
+
+export const getNotificationsReadAllMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationsReadAll>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof notificationsReadAll>>, TError,void, TContext> => {
+
+const mutationKey = getNotificationsReadAllMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationsReadAll>>, void> = () => {
+
+
+          return  notificationsReadAll(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type NotificationsReadAllMutationResult = NonNullable<Awaited<ReturnType<typeof notificationsReadAll>>>
+
+    export type NotificationsReadAllMutationError = unknown
+
+
+    export const useNotificationsReadAll = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationsReadAll>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof notificationsReadAll>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getNotificationsReadAllMutationOptions(options), queryClient);
     }
-
-
-export const getNotificationsReadAllQueryOptions = <TData = Awaited<ReturnType<typeof notificationsReadAll>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationsReadAll>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getNotificationsReadAllQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof notificationsReadAll>>> = ({ signal }) => notificationsReadAll({ signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof notificationsReadAll>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type NotificationsReadAllQueryResult = NonNullable<Awaited<ReturnType<typeof notificationsReadAll>>>
-export type NotificationsReadAllQueryError = unknown
-
-
-export function useNotificationsReadAll<TData = Awaited<ReturnType<typeof notificationsReadAll>>, TError = unknown>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationsReadAll>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof notificationsReadAll>>,
-          TError,
-          Awaited<ReturnType<typeof notificationsReadAll>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationsReadAll<TData = Awaited<ReturnType<typeof notificationsReadAll>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationsReadAll>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof notificationsReadAll>>,
-          TError,
-          Awaited<ReturnType<typeof notificationsReadAll>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationsReadAll<TData = Awaited<ReturnType<typeof notificationsReadAll>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationsReadAll>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationsReadAll<TData = Awaited<ReturnType<typeof notificationsReadAll>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationsReadAll>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getNotificationsReadAllQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getNotificationsReadUrl = (id: string,) => {
+    export const getNotificationsReadUrl = (id: string,) => {
 
 
 
@@ -379,77 +357,51 @@ export const notificationsRead = async (id: string, options?: Parameters<typeof 
 
 
 
-export const getNotificationsReadQueryKey = (id: string,) => {
-    return [
-    'POST', `/api/v1/notifications/${id}/read`
-    ] as const;
+export const getNotificationsReadMutationKey = () => ['notificationsRead'] as const;
+
+export const getNotificationsReadMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationsRead>>, TError,NotificationsReadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof notificationsRead>>, TError,NotificationsReadMutationVariables, TContext> => {
+
+const mutationKey = getNotificationsReadMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationsRead>>, NotificationsReadMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  notificationsRead(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type NotificationsReadMutationResult = NonNullable<Awaited<ReturnType<typeof notificationsRead>>>
+
+    export type NotificationsReadMutationError = unknown
+    export type NotificationsReadMutationVariables = {id: string}
+
+    export const useNotificationsRead = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationsRead>>, TError,NotificationsReadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof notificationsRead>>,
+        TError,
+        NotificationsReadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getNotificationsReadMutationOptions(options), queryClient);
     }
-
-
-export const getNotificationsReadQueryOptions = <TData = Awaited<ReturnType<typeof notificationsRead>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationsRead>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getNotificationsReadQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof notificationsRead>>> = ({ signal }) => notificationsRead(id, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof notificationsRead>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type NotificationsReadQueryResult = NonNullable<Awaited<ReturnType<typeof notificationsRead>>>
-export type NotificationsReadQueryError = unknown
-
-
-export function useNotificationsRead<TData = Awaited<ReturnType<typeof notificationsRead>>, TError = unknown>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationsRead>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof notificationsRead>>,
-          TError,
-          Awaited<ReturnType<typeof notificationsRead>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationsRead<TData = Awaited<ReturnType<typeof notificationsRead>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationsRead>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof notificationsRead>>,
-          TError,
-          Awaited<ReturnType<typeof notificationsRead>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationsRead<TData = Awaited<ReturnType<typeof notificationsRead>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationsRead>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationsRead<TData = Awaited<ReturnType<typeof notificationsRead>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationsRead>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getNotificationsReadQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getNotificationPrefsGetUrl = () => {
+    export const getNotificationPrefsGetUrl = () => {
 
 
 
@@ -565,73 +517,47 @@ export const notificationPrefsUpdate = async (notificationPrefsDto: Notification
 
 
 
-export const getNotificationPrefsUpdateQueryKey = (notificationPrefsDto?: NotificationPrefsDto,) => {
-    return [
-    'PUT', `/api/v1/me/notification-prefs`, notificationPrefsDto
-    ] as const;
+export const getNotificationPrefsUpdateMutationKey = () => ['notificationPrefsUpdate'] as const;
+
+export const getNotificationPrefsUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationPrefsUpdate>>, TError,NotificationPrefsUpdateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof notificationPrefsUpdate>>, TError,NotificationPrefsUpdateMutationVariables, TContext> => {
+
+const mutationKey = getNotificationPrefsUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationPrefsUpdate>>, NotificationPrefsUpdateMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  notificationPrefsUpdate(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type NotificationPrefsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof notificationPrefsUpdate>>>
+    export type NotificationPrefsUpdateMutationBody = NotificationPrefsDto
+    export type NotificationPrefsUpdateMutationError = unknown
+    export type NotificationPrefsUpdateMutationVariables = {data: NotificationPrefsDto}
+
+    export const useNotificationPrefsUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationPrefsUpdate>>, TError,NotificationPrefsUpdateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof notificationPrefsUpdate>>,
+        TError,
+        NotificationPrefsUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getNotificationPrefsUpdateMutationOptions(options), queryClient);
     }
-
-
-export const getNotificationPrefsUpdateQueryOptions = <TData = Awaited<ReturnType<typeof notificationPrefsUpdate>>, TError = unknown>(notificationPrefsDto: NotificationPrefsDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationPrefsUpdate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getNotificationPrefsUpdateQueryKey(notificationPrefsDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof notificationPrefsUpdate>>> = ({ signal }) => notificationPrefsUpdate(notificationPrefsDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof notificationPrefsUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type NotificationPrefsUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof notificationPrefsUpdate>>>
-export type NotificationPrefsUpdateQueryError = unknown
-
-
-export function useNotificationPrefsUpdate<TData = Awaited<ReturnType<typeof notificationPrefsUpdate>>, TError = unknown>(
- notificationPrefsDto: NotificationPrefsDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationPrefsUpdate>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof notificationPrefsUpdate>>,
-          TError,
-          Awaited<ReturnType<typeof notificationPrefsUpdate>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationPrefsUpdate<TData = Awaited<ReturnType<typeof notificationPrefsUpdate>>, TError = unknown>(
- notificationPrefsDto: NotificationPrefsDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationPrefsUpdate>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof notificationPrefsUpdate>>,
-          TError,
-          Awaited<ReturnType<typeof notificationPrefsUpdate>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationPrefsUpdate<TData = Awaited<ReturnType<typeof notificationPrefsUpdate>>, TError = unknown>(
- notificationPrefsDto: NotificationPrefsDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationPrefsUpdate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationPrefsUpdate<TData = Awaited<ReturnType<typeof notificationPrefsUpdate>>, TError = unknown>(
- notificationPrefsDto: NotificationPrefsDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationPrefsUpdate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getNotificationPrefsUpdateQueryOptions(notificationPrefsDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

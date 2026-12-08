@@ -1,3 +1,10 @@
 export { CartAwareSiteHeader } from './components/cart-aware-site-header';
-export { useCart, type UseCart } from './hooks/use-cart';
-export { cartStore, CartLineSchema, type CartLine, type CartScope } from './lib/cart-store';
+/** The cart store is shared client state used by several features: it lives in `@/core/cart`. */
+export {
+  useCart,
+  type UseCart,
+  cartStore,
+  CartLineSchema,
+  type CartLine,
+  type CartScope,
+} from '@/core/cart';

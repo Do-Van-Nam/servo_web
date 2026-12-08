@@ -10,7 +10,7 @@ const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 // The monorepo keeps one shared `.env` at the root (see .env.example). Shell / CI values win.
 loadEnvConfig(repoRoot, process.env.NODE_ENV !== 'production');
 
-/** Image host allowed for `next/image` (dish photos served from S3 / MinIO). */
+/** Image host allowed for `next/image` (dish photos served from S3 / RustFS). */
 function remoteImagePatterns(): NonNullable<NextConfig['images']>['remotePatterns'] {
   const raw = process.env.NEXT_PUBLIC_S3_PUBLIC_URL ?? process.env.S3_PUBLIC_URL;
   if (!raw) return [];

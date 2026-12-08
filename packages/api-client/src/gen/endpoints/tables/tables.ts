@@ -6,16 +6,20 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
@@ -186,77 +190,51 @@ export const tablesCreate = async (createTableDto: CreateTableDto, options?: Par
 
 
 
-export const getTablesCreateQueryKey = (createTableDto?: CreateTableDto,) => {
-    return [
-    'POST', `/api/v1/tables`, createTableDto
-    ] as const;
+export const getTablesCreateMutationKey = () => ['tablesCreate'] as const;
+
+export const getTablesCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tablesCreate>>, TError,TablesCreateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof tablesCreate>>, TError,TablesCreateMutationVariables, TContext> => {
+
+const mutationKey = getTablesCreateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof tablesCreate>>, TablesCreateMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  tablesCreate(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TablesCreateMutationResult = NonNullable<Awaited<ReturnType<typeof tablesCreate>>>
+    export type TablesCreateMutationBody = CreateTableDto
+    export type TablesCreateMutationError = unknown
+    export type TablesCreateMutationVariables = {data: CreateTableDto}
+
+    export const useTablesCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tablesCreate>>, TError,TablesCreateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof tablesCreate>>,
+        TError,
+        TablesCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getTablesCreateMutationOptions(options), queryClient);
     }
-
-
-export const getTablesCreateQueryOptions = <TData = Awaited<ReturnType<typeof tablesCreate>>, TError = unknown>(createTableDto: CreateTableDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesCreate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getTablesCreateQueryKey(createTableDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof tablesCreate>>> = ({ signal }) => tablesCreate(createTableDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof tablesCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type TablesCreateQueryResult = NonNullable<Awaited<ReturnType<typeof tablesCreate>>>
-export type TablesCreateQueryError = unknown
-
-
-export function useTablesCreate<TData = Awaited<ReturnType<typeof tablesCreate>>, TError = unknown>(
- createTableDto: CreateTableDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesCreate>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof tablesCreate>>,
-          TError,
-          Awaited<ReturnType<typeof tablesCreate>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useTablesCreate<TData = Awaited<ReturnType<typeof tablesCreate>>, TError = unknown>(
- createTableDto: CreateTableDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesCreate>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof tablesCreate>>,
-          TError,
-          Awaited<ReturnType<typeof tablesCreate>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useTablesCreate<TData = Awaited<ReturnType<typeof tablesCreate>>, TError = unknown>(
- createTableDto: CreateTableDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesCreate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useTablesCreate<TData = Awaited<ReturnType<typeof tablesCreate>>, TError = unknown>(
- createTableDto: CreateTableDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesCreate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getTablesCreateQueryOptions(createTableDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getTablesUpdateUrl = (id: string,) => {
+    export const getTablesUpdateUrl = (id: string,) => {
 
 
 
@@ -280,83 +258,51 @@ export const tablesUpdate = async (id: string,
 
 
 
-export const getTablesUpdateQueryKey = (id: string,
-    updateTableDto?: UpdateTableDto,) => {
-    return [
-    'PATCH', `/api/v1/tables/${id}`, updateTableDto
-    ] as const;
+export const getTablesUpdateMutationKey = () => ['tablesUpdate'] as const;
+
+export const getTablesUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tablesUpdate>>, TError,TablesUpdateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof tablesUpdate>>, TError,TablesUpdateMutationVariables, TContext> => {
+
+const mutationKey = getTablesUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof tablesUpdate>>, TablesUpdateMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  tablesUpdate(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TablesUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof tablesUpdate>>>
+    export type TablesUpdateMutationBody = UpdateTableDto
+    export type TablesUpdateMutationError = unknown
+    export type TablesUpdateMutationVariables = {id: string;data: UpdateTableDto}
+
+    export const useTablesUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tablesUpdate>>, TError,TablesUpdateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof tablesUpdate>>,
+        TError,
+        TablesUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getTablesUpdateMutationOptions(options), queryClient);
     }
-
-
-export const getTablesUpdateQueryOptions = <TData = Awaited<ReturnType<typeof tablesUpdate>>, TError = unknown>(id: string,
-    updateTableDto: UpdateTableDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesUpdate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getTablesUpdateQueryKey(id,updateTableDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof tablesUpdate>>> = ({ signal }) => tablesUpdate(id,updateTableDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof tablesUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type TablesUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof tablesUpdate>>>
-export type TablesUpdateQueryError = unknown
-
-
-export function useTablesUpdate<TData = Awaited<ReturnType<typeof tablesUpdate>>, TError = unknown>(
- id: string,
-    updateTableDto: UpdateTableDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesUpdate>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof tablesUpdate>>,
-          TError,
-          Awaited<ReturnType<typeof tablesUpdate>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useTablesUpdate<TData = Awaited<ReturnType<typeof tablesUpdate>>, TError = unknown>(
- id: string,
-    updateTableDto: UpdateTableDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesUpdate>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof tablesUpdate>>,
-          TError,
-          Awaited<ReturnType<typeof tablesUpdate>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useTablesUpdate<TData = Awaited<ReturnType<typeof tablesUpdate>>, TError = unknown>(
- id: string,
-    updateTableDto: UpdateTableDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesUpdate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useTablesUpdate<TData = Awaited<ReturnType<typeof tablesUpdate>>, TError = unknown>(
- id: string,
-    updateTableDto: UpdateTableDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesUpdate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getTablesUpdateQueryOptions(id,updateTableDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getTablesRemoveUrl = (id: string,) => {
+    export const getTablesRemoveUrl = (id: string,) => {
 
 
 
@@ -379,77 +325,51 @@ export const tablesRemove = async (id: string, options?: Parameters<typeof custo
 
 
 
-export const getTablesRemoveQueryKey = (id: string,) => {
-    return [
-    'DELETE', `/api/v1/tables/${id}`
-    ] as const;
+export const getTablesRemoveMutationKey = () => ['tablesRemove'] as const;
+
+export const getTablesRemoveMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tablesRemove>>, TError,TablesRemoveMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof tablesRemove>>, TError,TablesRemoveMutationVariables, TContext> => {
+
+const mutationKey = getTablesRemoveMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof tablesRemove>>, TablesRemoveMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  tablesRemove(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TablesRemoveMutationResult = NonNullable<Awaited<ReturnType<typeof tablesRemove>>>
+
+    export type TablesRemoveMutationError = unknown
+    export type TablesRemoveMutationVariables = {id: string}
+
+    export const useTablesRemove = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tablesRemove>>, TError,TablesRemoveMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof tablesRemove>>,
+        TError,
+        TablesRemoveMutationVariables,
+        TContext
+      > => {
+      return useMutation(getTablesRemoveMutationOptions(options), queryClient);
     }
-
-
-export const getTablesRemoveQueryOptions = <TData = Awaited<ReturnType<typeof tablesRemove>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesRemove>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getTablesRemoveQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof tablesRemove>>> = ({ signal }) => tablesRemove(id, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof tablesRemove>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type TablesRemoveQueryResult = NonNullable<Awaited<ReturnType<typeof tablesRemove>>>
-export type TablesRemoveQueryError = unknown
-
-
-export function useTablesRemove<TData = Awaited<ReturnType<typeof tablesRemove>>, TError = unknown>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesRemove>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof tablesRemove>>,
-          TError,
-          Awaited<ReturnType<typeof tablesRemove>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useTablesRemove<TData = Awaited<ReturnType<typeof tablesRemove>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesRemove>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof tablesRemove>>,
-          TError,
-          Awaited<ReturnType<typeof tablesRemove>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useTablesRemove<TData = Awaited<ReturnType<typeof tablesRemove>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesRemove>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useTablesRemove<TData = Awaited<ReturnType<typeof tablesRemove>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesRemove>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getTablesRemoveQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getTablesRestoreUrl = (id: string,) => {
+    export const getTablesRestoreUrl = (id: string,) => {
 
 
 
@@ -472,77 +392,51 @@ export const tablesRestore = async (id: string, options?: Parameters<typeof cust
 
 
 
-export const getTablesRestoreQueryKey = (id: string,) => {
-    return [
-    'POST', `/api/v1/tables/${id}/restore`
-    ] as const;
+export const getTablesRestoreMutationKey = () => ['tablesRestore'] as const;
+
+export const getTablesRestoreMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tablesRestore>>, TError,TablesRestoreMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof tablesRestore>>, TError,TablesRestoreMutationVariables, TContext> => {
+
+const mutationKey = getTablesRestoreMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof tablesRestore>>, TablesRestoreMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  tablesRestore(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TablesRestoreMutationResult = NonNullable<Awaited<ReturnType<typeof tablesRestore>>>
+
+    export type TablesRestoreMutationError = unknown
+    export type TablesRestoreMutationVariables = {id: string}
+
+    export const useTablesRestore = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tablesRestore>>, TError,TablesRestoreMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof tablesRestore>>,
+        TError,
+        TablesRestoreMutationVariables,
+        TContext
+      > => {
+      return useMutation(getTablesRestoreMutationOptions(options), queryClient);
     }
-
-
-export const getTablesRestoreQueryOptions = <TData = Awaited<ReturnType<typeof tablesRestore>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesRestore>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getTablesRestoreQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof tablesRestore>>> = ({ signal }) => tablesRestore(id, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof tablesRestore>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type TablesRestoreQueryResult = NonNullable<Awaited<ReturnType<typeof tablesRestore>>>
-export type TablesRestoreQueryError = unknown
-
-
-export function useTablesRestore<TData = Awaited<ReturnType<typeof tablesRestore>>, TError = unknown>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesRestore>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof tablesRestore>>,
-          TError,
-          Awaited<ReturnType<typeof tablesRestore>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useTablesRestore<TData = Awaited<ReturnType<typeof tablesRestore>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesRestore>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof tablesRestore>>,
-          TError,
-          Awaited<ReturnType<typeof tablesRestore>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useTablesRestore<TData = Awaited<ReturnType<typeof tablesRestore>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesRestore>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useTablesRestore<TData = Awaited<ReturnType<typeof tablesRestore>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesRestore>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getTablesRestoreQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getTablesBillUrl = (id: string,) => {
+    export const getTablesBillUrl = (id: string,) => {
 
 
 
@@ -658,77 +552,51 @@ export const tablesRequestTableBill = async (id: string, options?: Parameters<ty
 
 
 
-export const getTablesRequestTableBillQueryKey = (id: string,) => {
-    return [
-    'POST', `/api/v1/tables/${id}/request-bill`
-    ] as const;
+export const getTablesRequestTableBillMutationKey = () => ['tablesRequestTableBill'] as const;
+
+export const getTablesRequestTableBillMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tablesRequestTableBill>>, TError,TablesRequestTableBillMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof tablesRequestTableBill>>, TError,TablesRequestTableBillMutationVariables, TContext> => {
+
+const mutationKey = getTablesRequestTableBillMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof tablesRequestTableBill>>, TablesRequestTableBillMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  tablesRequestTableBill(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TablesRequestTableBillMutationResult = NonNullable<Awaited<ReturnType<typeof tablesRequestTableBill>>>
+
+    export type TablesRequestTableBillMutationError = unknown
+    export type TablesRequestTableBillMutationVariables = {id: string}
+
+    export const useTablesRequestTableBill = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tablesRequestTableBill>>, TError,TablesRequestTableBillMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof tablesRequestTableBill>>,
+        TError,
+        TablesRequestTableBillMutationVariables,
+        TContext
+      > => {
+      return useMutation(getTablesRequestTableBillMutationOptions(options), queryClient);
     }
-
-
-export const getTablesRequestTableBillQueryOptions = <TData = Awaited<ReturnType<typeof tablesRequestTableBill>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesRequestTableBill>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getTablesRequestTableBillQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof tablesRequestTableBill>>> = ({ signal }) => tablesRequestTableBill(id, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof tablesRequestTableBill>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type TablesRequestTableBillQueryResult = NonNullable<Awaited<ReturnType<typeof tablesRequestTableBill>>>
-export type TablesRequestTableBillQueryError = unknown
-
-
-export function useTablesRequestTableBill<TData = Awaited<ReturnType<typeof tablesRequestTableBill>>, TError = unknown>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesRequestTableBill>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof tablesRequestTableBill>>,
-          TError,
-          Awaited<ReturnType<typeof tablesRequestTableBill>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useTablesRequestTableBill<TData = Awaited<ReturnType<typeof tablesRequestTableBill>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesRequestTableBill>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof tablesRequestTableBill>>,
-          TError,
-          Awaited<ReturnType<typeof tablesRequestTableBill>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useTablesRequestTableBill<TData = Awaited<ReturnType<typeof tablesRequestTableBill>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesRequestTableBill>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useTablesRequestTableBill<TData = Awaited<ReturnType<typeof tablesRequestTableBill>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesRequestTableBill>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getTablesRequestTableBillQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getTablesQrSvgUrl = (id: string,) => {
+    export const getTablesQrSvgUrl = (id: string,) => {
 
 
 
@@ -844,73 +712,47 @@ export const tablesRotateQr = async (id: string, options?: Parameters<typeof cus
 
 
 
-export const getTablesRotateQrQueryKey = (id: string,) => {
-    return [
-    'POST', `/api/v1/tables/${id}/rotate-qr`
-    ] as const;
+export const getTablesRotateQrMutationKey = () => ['tablesRotateQr'] as const;
+
+export const getTablesRotateQrMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tablesRotateQr>>, TError,TablesRotateQrMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof tablesRotateQr>>, TError,TablesRotateQrMutationVariables, TContext> => {
+
+const mutationKey = getTablesRotateQrMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof tablesRotateQr>>, TablesRotateQrMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  tablesRotateQr(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TablesRotateQrMutationResult = NonNullable<Awaited<ReturnType<typeof tablesRotateQr>>>
+
+    export type TablesRotateQrMutationError = unknown
+    export type TablesRotateQrMutationVariables = {id: string}
+
+    export const useTablesRotateQr = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tablesRotateQr>>, TError,TablesRotateQrMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof tablesRotateQr>>,
+        TError,
+        TablesRotateQrMutationVariables,
+        TContext
+      > => {
+      return useMutation(getTablesRotateQrMutationOptions(options), queryClient);
     }
-
-
-export const getTablesRotateQrQueryOptions = <TData = Awaited<ReturnType<typeof tablesRotateQr>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesRotateQr>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getTablesRotateQrQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof tablesRotateQr>>> = ({ signal }) => tablesRotateQr(id, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof tablesRotateQr>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type TablesRotateQrQueryResult = NonNullable<Awaited<ReturnType<typeof tablesRotateQr>>>
-export type TablesRotateQrQueryError = unknown
-
-
-export function useTablesRotateQr<TData = Awaited<ReturnType<typeof tablesRotateQr>>, TError = unknown>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesRotateQr>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof tablesRotateQr>>,
-          TError,
-          Awaited<ReturnType<typeof tablesRotateQr>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useTablesRotateQr<TData = Awaited<ReturnType<typeof tablesRotateQr>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesRotateQr>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof tablesRotateQr>>,
-          TError,
-          Awaited<ReturnType<typeof tablesRotateQr>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useTablesRotateQr<TData = Awaited<ReturnType<typeof tablesRotateQr>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesRotateQr>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useTablesRotateQr<TData = Awaited<ReturnType<typeof tablesRotateQr>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof tablesRotateQr>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getTablesRotateQrQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

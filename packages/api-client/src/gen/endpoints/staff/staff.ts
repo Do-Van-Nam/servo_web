@@ -6,16 +6,20 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
@@ -194,77 +198,51 @@ export const staffCreate = async (createStaffRequestDto: CreateStaffRequestDto, 
 
 
 
-export const getStaffCreateQueryKey = (createStaffRequestDto?: CreateStaffRequestDto,) => {
-    return [
-    'POST', `/api/v1/staff`, createStaffRequestDto
-    ] as const;
+export const getStaffCreateMutationKey = () => ['staffCreate'] as const;
+
+export const getStaffCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffCreate>>, TError,StaffCreateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof staffCreate>>, TError,StaffCreateMutationVariables, TContext> => {
+
+const mutationKey = getStaffCreateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffCreate>>, StaffCreateMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  staffCreate(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StaffCreateMutationResult = NonNullable<Awaited<ReturnType<typeof staffCreate>>>
+    export type StaffCreateMutationBody = CreateStaffRequestDto
+    export type StaffCreateMutationError = unknown
+    export type StaffCreateMutationVariables = {data: CreateStaffRequestDto}
+
+    export const useStaffCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffCreate>>, TError,StaffCreateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof staffCreate>>,
+        TError,
+        StaffCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStaffCreateMutationOptions(options), queryClient);
     }
-
-
-export const getStaffCreateQueryOptions = <TData = Awaited<ReturnType<typeof staffCreate>>, TError = unknown>(createStaffRequestDto: CreateStaffRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffCreate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getStaffCreateQueryKey(createStaffRequestDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffCreate>>> = ({ signal }) => staffCreate(createStaffRequestDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof staffCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type StaffCreateQueryResult = NonNullable<Awaited<ReturnType<typeof staffCreate>>>
-export type StaffCreateQueryError = unknown
-
-
-export function useStaffCreate<TData = Awaited<ReturnType<typeof staffCreate>>, TError = unknown>(
- createStaffRequestDto: CreateStaffRequestDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffCreate>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof staffCreate>>,
-          TError,
-          Awaited<ReturnType<typeof staffCreate>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStaffCreate<TData = Awaited<ReturnType<typeof staffCreate>>, TError = unknown>(
- createStaffRequestDto: CreateStaffRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffCreate>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof staffCreate>>,
-          TError,
-          Awaited<ReturnType<typeof staffCreate>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStaffCreate<TData = Awaited<ReturnType<typeof staffCreate>>, TError = unknown>(
- createStaffRequestDto: CreateStaffRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffCreate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStaffCreate<TData = Awaited<ReturnType<typeof staffCreate>>, TError = unknown>(
- createStaffRequestDto: CreateStaffRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffCreate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getStaffCreateQueryOptions(createStaffRequestDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getStaffUpdateUrl = (id: string,) => {
+    export const getStaffUpdateUrl = (id: string,) => {
 
 
 
@@ -288,83 +266,51 @@ export const staffUpdate = async (id: string,
 
 
 
-export const getStaffUpdateQueryKey = (id: string,
-    updateStaffRequestDto?: UpdateStaffRequestDto,) => {
-    return [
-    'PATCH', `/api/v1/staff/${id}`, updateStaffRequestDto
-    ] as const;
+export const getStaffUpdateMutationKey = () => ['staffUpdate'] as const;
+
+export const getStaffUpdateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffUpdate>>, TError,StaffUpdateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof staffUpdate>>, TError,StaffUpdateMutationVariables, TContext> => {
+
+const mutationKey = getStaffUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffUpdate>>, StaffUpdateMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  staffUpdate(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StaffUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof staffUpdate>>>
+    export type StaffUpdateMutationBody = UpdateStaffRequestDto
+    export type StaffUpdateMutationError = unknown
+    export type StaffUpdateMutationVariables = {id: string;data: UpdateStaffRequestDto}
+
+    export const useStaffUpdate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffUpdate>>, TError,StaffUpdateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof staffUpdate>>,
+        TError,
+        StaffUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStaffUpdateMutationOptions(options), queryClient);
     }
-
-
-export const getStaffUpdateQueryOptions = <TData = Awaited<ReturnType<typeof staffUpdate>>, TError = unknown>(id: string,
-    updateStaffRequestDto: UpdateStaffRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffUpdate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getStaffUpdateQueryKey(id,updateStaffRequestDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffUpdate>>> = ({ signal }) => staffUpdate(id,updateStaffRequestDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof staffUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type StaffUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof staffUpdate>>>
-export type StaffUpdateQueryError = unknown
-
-
-export function useStaffUpdate<TData = Awaited<ReturnType<typeof staffUpdate>>, TError = unknown>(
- id: string,
-    updateStaffRequestDto: UpdateStaffRequestDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffUpdate>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof staffUpdate>>,
-          TError,
-          Awaited<ReturnType<typeof staffUpdate>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStaffUpdate<TData = Awaited<ReturnType<typeof staffUpdate>>, TError = unknown>(
- id: string,
-    updateStaffRequestDto: UpdateStaffRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffUpdate>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof staffUpdate>>,
-          TError,
-          Awaited<ReturnType<typeof staffUpdate>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStaffUpdate<TData = Awaited<ReturnType<typeof staffUpdate>>, TError = unknown>(
- id: string,
-    updateStaffRequestDto: UpdateStaffRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffUpdate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStaffUpdate<TData = Awaited<ReturnType<typeof staffUpdate>>, TError = unknown>(
- id: string,
-    updateStaffRequestDto: UpdateStaffRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffUpdate>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getStaffUpdateQueryOptions(id,updateStaffRequestDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getStaffRemoveUrl = (id: string,) => {
+    export const getStaffRemoveUrl = (id: string,) => {
 
 
 
@@ -387,77 +333,51 @@ export const staffRemove = async (id: string, options?: Parameters<typeof custom
 
 
 
-export const getStaffRemoveQueryKey = (id: string,) => {
-    return [
-    'DELETE', `/api/v1/staff/${id}`
-    ] as const;
+export const getStaffRemoveMutationKey = () => ['staffRemove'] as const;
+
+export const getStaffRemoveMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffRemove>>, TError,StaffRemoveMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof staffRemove>>, TError,StaffRemoveMutationVariables, TContext> => {
+
+const mutationKey = getStaffRemoveMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffRemove>>, StaffRemoveMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  staffRemove(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StaffRemoveMutationResult = NonNullable<Awaited<ReturnType<typeof staffRemove>>>
+
+    export type StaffRemoveMutationError = unknown
+    export type StaffRemoveMutationVariables = {id: string}
+
+    export const useStaffRemove = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffRemove>>, TError,StaffRemoveMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof staffRemove>>,
+        TError,
+        StaffRemoveMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStaffRemoveMutationOptions(options), queryClient);
     }
-
-
-export const getStaffRemoveQueryOptions = <TData = Awaited<ReturnType<typeof staffRemove>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffRemove>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getStaffRemoveQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffRemove>>> = ({ signal }) => staffRemove(id, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof staffRemove>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type StaffRemoveQueryResult = NonNullable<Awaited<ReturnType<typeof staffRemove>>>
-export type StaffRemoveQueryError = unknown
-
-
-export function useStaffRemove<TData = Awaited<ReturnType<typeof staffRemove>>, TError = unknown>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffRemove>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof staffRemove>>,
-          TError,
-          Awaited<ReturnType<typeof staffRemove>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStaffRemove<TData = Awaited<ReturnType<typeof staffRemove>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffRemove>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof staffRemove>>,
-          TError,
-          Awaited<ReturnType<typeof staffRemove>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStaffRemove<TData = Awaited<ReturnType<typeof staffRemove>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffRemove>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStaffRemove<TData = Awaited<ReturnType<typeof staffRemove>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffRemove>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getStaffRemoveQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getStaffRestoreUrl = (id: string,) => {
+    export const getStaffRestoreUrl = (id: string,) => {
 
 
 
@@ -480,73 +400,47 @@ export const staffRestore = async (id: string, options?: Parameters<typeof custo
 
 
 
-export const getStaffRestoreQueryKey = (id: string,) => {
-    return [
-    'POST', `/api/v1/staff/${id}/restore`
-    ] as const;
+export const getStaffRestoreMutationKey = () => ['staffRestore'] as const;
+
+export const getStaffRestoreMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffRestore>>, TError,StaffRestoreMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof staffRestore>>, TError,StaffRestoreMutationVariables, TContext> => {
+
+const mutationKey = getStaffRestoreMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffRestore>>, StaffRestoreMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  staffRestore(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StaffRestoreMutationResult = NonNullable<Awaited<ReturnType<typeof staffRestore>>>
+
+    export type StaffRestoreMutationError = unknown
+    export type StaffRestoreMutationVariables = {id: string}
+
+    export const useStaffRestore = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffRestore>>, TError,StaffRestoreMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof staffRestore>>,
+        TError,
+        StaffRestoreMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStaffRestoreMutationOptions(options), queryClient);
     }
-
-
-export const getStaffRestoreQueryOptions = <TData = Awaited<ReturnType<typeof staffRestore>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffRestore>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getStaffRestoreQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffRestore>>> = ({ signal }) => staffRestore(id, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof staffRestore>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type StaffRestoreQueryResult = NonNullable<Awaited<ReturnType<typeof staffRestore>>>
-export type StaffRestoreQueryError = unknown
-
-
-export function useStaffRestore<TData = Awaited<ReturnType<typeof staffRestore>>, TError = unknown>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffRestore>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof staffRestore>>,
-          TError,
-          Awaited<ReturnType<typeof staffRestore>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStaffRestore<TData = Awaited<ReturnType<typeof staffRestore>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffRestore>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof staffRestore>>,
-          TError,
-          Awaited<ReturnType<typeof staffRestore>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStaffRestore<TData = Awaited<ReturnType<typeof staffRestore>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffRestore>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStaffRestore<TData = Awaited<ReturnType<typeof staffRestore>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffRestore>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getStaffRestoreQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

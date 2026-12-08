@@ -6,16 +6,20 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
@@ -185,77 +189,51 @@ export const pushSubscribe = async (pushSubscriptionRequestDto: PushSubscription
 
 
 
-export const getPushSubscribeQueryKey = (pushSubscriptionRequestDto?: PushSubscriptionRequestDto,) => {
-    return [
-    'POST', `/api/v1/push/subscriptions`, pushSubscriptionRequestDto
-    ] as const;
+export const getPushSubscribeMutationKey = () => ['pushSubscribe'] as const;
+
+export const getPushSubscribeMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pushSubscribe>>, TError,PushSubscribeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof pushSubscribe>>, TError,PushSubscribeMutationVariables, TContext> => {
+
+const mutationKey = getPushSubscribeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof pushSubscribe>>, PushSubscribeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  pushSubscribe(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PushSubscribeMutationResult = NonNullable<Awaited<ReturnType<typeof pushSubscribe>>>
+    export type PushSubscribeMutationBody = PushSubscriptionRequestDto
+    export type PushSubscribeMutationError = unknown
+    export type PushSubscribeMutationVariables = {data: PushSubscriptionRequestDto}
+
+    export const usePushSubscribe = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pushSubscribe>>, TError,PushSubscribeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof pushSubscribe>>,
+        TError,
+        PushSubscribeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPushSubscribeMutationOptions(options), queryClient);
     }
-
-
-export const getPushSubscribeQueryOptions = <TData = Awaited<ReturnType<typeof pushSubscribe>>, TError = unknown>(pushSubscriptionRequestDto: PushSubscriptionRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof pushSubscribe>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPushSubscribeQueryKey(pushSubscriptionRequestDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof pushSubscribe>>> = ({ signal }) => pushSubscribe(pushSubscriptionRequestDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof pushSubscribe>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PushSubscribeQueryResult = NonNullable<Awaited<ReturnType<typeof pushSubscribe>>>
-export type PushSubscribeQueryError = unknown
-
-
-export function usePushSubscribe<TData = Awaited<ReturnType<typeof pushSubscribe>>, TError = unknown>(
- pushSubscriptionRequestDto: PushSubscriptionRequestDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof pushSubscribe>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof pushSubscribe>>,
-          TError,
-          Awaited<ReturnType<typeof pushSubscribe>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePushSubscribe<TData = Awaited<ReturnType<typeof pushSubscribe>>, TError = unknown>(
- pushSubscriptionRequestDto: PushSubscriptionRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof pushSubscribe>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof pushSubscribe>>,
-          TError,
-          Awaited<ReturnType<typeof pushSubscribe>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePushSubscribe<TData = Awaited<ReturnType<typeof pushSubscribe>>, TError = unknown>(
- pushSubscriptionRequestDto: PushSubscriptionRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof pushSubscribe>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePushSubscribe<TData = Awaited<ReturnType<typeof pushSubscribe>>, TError = unknown>(
- pushSubscriptionRequestDto: PushSubscriptionRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof pushSubscribe>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPushSubscribeQueryOptions(pushSubscriptionRequestDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getPushUnsubscribeUrl = () => {
+    export const getPushUnsubscribeUrl = () => {
 
 
 
@@ -278,73 +256,47 @@ export const pushUnsubscribe = async (unsubscribePushRequestDto: UnsubscribePush
 
 
 
-export const getPushUnsubscribeQueryKey = (unsubscribePushRequestDto?: UnsubscribePushRequestDto,) => {
-    return [
-    'DELETE', `/api/v1/push/subscriptions`, unsubscribePushRequestDto
-    ] as const;
+export const getPushUnsubscribeMutationKey = () => ['pushUnsubscribe'] as const;
+
+export const getPushUnsubscribeMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pushUnsubscribe>>, TError,PushUnsubscribeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof pushUnsubscribe>>, TError,PushUnsubscribeMutationVariables, TContext> => {
+
+const mutationKey = getPushUnsubscribeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof pushUnsubscribe>>, PushUnsubscribeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  pushUnsubscribe(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PushUnsubscribeMutationResult = NonNullable<Awaited<ReturnType<typeof pushUnsubscribe>>>
+    export type PushUnsubscribeMutationBody = UnsubscribePushRequestDto
+    export type PushUnsubscribeMutationError = unknown
+    export type PushUnsubscribeMutationVariables = {data: UnsubscribePushRequestDto}
+
+    export const usePushUnsubscribe = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pushUnsubscribe>>, TError,PushUnsubscribeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof pushUnsubscribe>>,
+        TError,
+        PushUnsubscribeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPushUnsubscribeMutationOptions(options), queryClient);
     }
-
-
-export const getPushUnsubscribeQueryOptions = <TData = Awaited<ReturnType<typeof pushUnsubscribe>>, TError = unknown>(unsubscribePushRequestDto: UnsubscribePushRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof pushUnsubscribe>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getPushUnsubscribeQueryKey(unsubscribePushRequestDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof pushUnsubscribe>>> = ({ signal }) => pushUnsubscribe(unsubscribePushRequestDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof pushUnsubscribe>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PushUnsubscribeQueryResult = NonNullable<Awaited<ReturnType<typeof pushUnsubscribe>>>
-export type PushUnsubscribeQueryError = unknown
-
-
-export function usePushUnsubscribe<TData = Awaited<ReturnType<typeof pushUnsubscribe>>, TError = unknown>(
- unsubscribePushRequestDto: UnsubscribePushRequestDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof pushUnsubscribe>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof pushUnsubscribe>>,
-          TError,
-          Awaited<ReturnType<typeof pushUnsubscribe>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePushUnsubscribe<TData = Awaited<ReturnType<typeof pushUnsubscribe>>, TError = unknown>(
- unsubscribePushRequestDto: UnsubscribePushRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof pushUnsubscribe>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof pushUnsubscribe>>,
-          TError,
-          Awaited<ReturnType<typeof pushUnsubscribe>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePushUnsubscribe<TData = Awaited<ReturnType<typeof pushUnsubscribe>>, TError = unknown>(
- unsubscribePushRequestDto: UnsubscribePushRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof pushUnsubscribe>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePushUnsubscribe<TData = Awaited<ReturnType<typeof pushUnsubscribe>>, TError = unknown>(
- unsubscribePushRequestDto: UnsubscribePushRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof pushUnsubscribe>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getPushUnsubscribeQueryOptions(unsubscribePushRequestDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

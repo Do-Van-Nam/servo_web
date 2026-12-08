@@ -13,6 +13,8 @@ export interface ApiClientConfig {
   refreshPath: string;
 }
 
+/** Version prefix present in every generated path and usually in `baseUrl`. */
+const API_PREFIX = '/api/v1';
 const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 /** Endpoints where a 401 means "wrong credentials", not "expired access token". */
 const NO_REFRESH_PATHS = ['/auth/login', '/auth/refresh', '/auth/register', '/auth/pin-login'];
@@ -49,7 +51,14 @@ export function resetApiClient(): void {
 /** Absolute URL for an API path (also used for EventSource streams). */
 export function resolveApiUrl(path: string): string {
   if (/^https?:\/\//.test(path)) return path;
-  return `${config.baseUrl.replace(/\/$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
+  const base = config.baseUrl.replace(/\/$/, '');
+  let rel = path.startsWith('/') ? path : `/${path}`;
+  // Generated hooks use full OpenAPI paths (`/api/v1/...`) while the base already ends with
+  // the version prefix: strip the duplicate so both styles resolve to the same URL.
+  if (base.endsWith(API_PREFIX) && (rel === API_PREFIX || rel.startsWith(`${API_PREFIX}/`))) {
+    rel = rel.slice(API_PREFIX.length) || '/';
+  }
+  return `${base}${rel}`;
 }
 
 async function send(url: string, init: RequestInit): Promise<Response> {

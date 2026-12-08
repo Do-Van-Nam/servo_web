@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { DropdownMenu } from 'radix-ui';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Avatar } from '@/components/ui/avatar';
 import { ROLE_TONE } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
@@ -125,8 +125,13 @@ export function UserMenu({ user, variant = 'pill' }: UserMenuProps) {
   );
 }
 
+export interface AccountButtonProps {
+  /** Rendered before the user menu only when signed in (notification bell). */
+  bell?: ReactNode;
+}
+
 /** Header slot: user menu when signed in, otherwise a "Đăng nhập" pill. Client-side session. */
-export function AccountButton() {
+export function AccountButton({ bell }: AccountButtonProps = {}) {
   const t = useTranslations('nav');
   const { data: user, isPending } = useCurrentUser();
   if (isPending)
@@ -138,5 +143,11 @@ export function AccountButton() {
       </Link>
     );
   }
-  return <UserMenu user={user} />;
+  if (!bell) return <UserMenu user={user} />;
+  return (
+    <span className="flex items-center gap-2">
+      {bell}
+      <UserMenu user={user} />
+    </span>
+  );
 }

@@ -6,16 +6,20 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
@@ -104,77 +108,51 @@ export const authRegister = async (registerRequestDto: RegisterRequestDto, optio
 
 
 
-export const getAuthRegisterQueryKey = (registerRequestDto?: RegisterRequestDto,) => {
-    return [
-    'POST', `/api/v1/auth/register`, registerRequestDto
-    ] as const;
+export const getAuthRegisterMutationKey = () => ['authRegister'] as const;
+
+export const getAuthRegisterMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authRegister>>, TError,AuthRegisterMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof authRegister>>, TError,AuthRegisterMutationVariables, TContext> => {
+
+const mutationKey = getAuthRegisterMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authRegister>>, AuthRegisterMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  authRegister(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthRegisterMutationResult = NonNullable<Awaited<ReturnType<typeof authRegister>>>
+    export type AuthRegisterMutationBody = RegisterRequestDto
+    export type AuthRegisterMutationError = unknown
+    export type AuthRegisterMutationVariables = {data: RegisterRequestDto}
+
+    export const useAuthRegister = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authRegister>>, TError,AuthRegisterMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authRegister>>,
+        TError,
+        AuthRegisterMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAuthRegisterMutationOptions(options), queryClient);
     }
-
-
-export const getAuthRegisterQueryOptions = <TData = Awaited<ReturnType<typeof authRegister>>, TError = unknown>(registerRequestDto: RegisterRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authRegister>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getAuthRegisterQueryKey(registerRequestDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authRegister>>> = ({ signal }) => authRegister(registerRequestDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authRegister>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AuthRegisterQueryResult = NonNullable<Awaited<ReturnType<typeof authRegister>>>
-export type AuthRegisterQueryError = unknown
-
-
-export function useAuthRegister<TData = Awaited<ReturnType<typeof authRegister>>, TError = unknown>(
- registerRequestDto: RegisterRequestDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authRegister>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authRegister>>,
-          TError,
-          Awaited<ReturnType<typeof authRegister>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthRegister<TData = Awaited<ReturnType<typeof authRegister>>, TError = unknown>(
- registerRequestDto: RegisterRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authRegister>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authRegister>>,
-          TError,
-          Awaited<ReturnType<typeof authRegister>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthRegister<TData = Awaited<ReturnType<typeof authRegister>>, TError = unknown>(
- registerRequestDto: RegisterRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authRegister>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthRegister<TData = Awaited<ReturnType<typeof authRegister>>, TError = unknown>(
- registerRequestDto: RegisterRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authRegister>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getAuthRegisterQueryOptions(registerRequestDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getAuthLoginUrl = () => {
+    export const getAuthLoginUrl = () => {
 
 
 
@@ -197,77 +175,51 @@ export const authLogin = async (loginRequestDto: LoginRequestDto, options?: Para
 
 
 
-export const getAuthLoginQueryKey = (loginRequestDto?: LoginRequestDto,) => {
-    return [
-    'POST', `/api/v1/auth/login`, loginRequestDto
-    ] as const;
+export const getAuthLoginMutationKey = () => ['authLogin'] as const;
+
+export const getAuthLoginMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authLogin>>, TError,AuthLoginMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof authLogin>>, TError,AuthLoginMutationVariables, TContext> => {
+
+const mutationKey = getAuthLoginMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authLogin>>, AuthLoginMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  authLogin(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthLoginMutationResult = NonNullable<Awaited<ReturnType<typeof authLogin>>>
+    export type AuthLoginMutationBody = LoginRequestDto
+    export type AuthLoginMutationError = unknown
+    export type AuthLoginMutationVariables = {data: LoginRequestDto}
+
+    export const useAuthLogin = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authLogin>>, TError,AuthLoginMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authLogin>>,
+        TError,
+        AuthLoginMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAuthLoginMutationOptions(options), queryClient);
     }
-
-
-export const getAuthLoginQueryOptions = <TData = Awaited<ReturnType<typeof authLogin>>, TError = unknown>(loginRequestDto: LoginRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authLogin>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getAuthLoginQueryKey(loginRequestDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authLogin>>> = ({ signal }) => authLogin(loginRequestDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authLogin>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AuthLoginQueryResult = NonNullable<Awaited<ReturnType<typeof authLogin>>>
-export type AuthLoginQueryError = unknown
-
-
-export function useAuthLogin<TData = Awaited<ReturnType<typeof authLogin>>, TError = unknown>(
- loginRequestDto: LoginRequestDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authLogin>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authLogin>>,
-          TError,
-          Awaited<ReturnType<typeof authLogin>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthLogin<TData = Awaited<ReturnType<typeof authLogin>>, TError = unknown>(
- loginRequestDto: LoginRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authLogin>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authLogin>>,
-          TError,
-          Awaited<ReturnType<typeof authLogin>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthLogin<TData = Awaited<ReturnType<typeof authLogin>>, TError = unknown>(
- loginRequestDto: LoginRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authLogin>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthLogin<TData = Awaited<ReturnType<typeof authLogin>>, TError = unknown>(
- loginRequestDto: LoginRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authLogin>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getAuthLoginQueryOptions(loginRequestDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getAuthPinLoginUrl = () => {
+    export const getAuthPinLoginUrl = () => {
 
 
 
@@ -290,77 +242,51 @@ export const authPinLogin = async (pinLoginRequestDto: PinLoginRequestDto, optio
 
 
 
-export const getAuthPinLoginQueryKey = (pinLoginRequestDto?: PinLoginRequestDto,) => {
-    return [
-    'POST', `/api/v1/auth/pin-login`, pinLoginRequestDto
-    ] as const;
+export const getAuthPinLoginMutationKey = () => ['authPinLogin'] as const;
+
+export const getAuthPinLoginMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authPinLogin>>, TError,AuthPinLoginMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof authPinLogin>>, TError,AuthPinLoginMutationVariables, TContext> => {
+
+const mutationKey = getAuthPinLoginMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authPinLogin>>, AuthPinLoginMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  authPinLogin(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthPinLoginMutationResult = NonNullable<Awaited<ReturnType<typeof authPinLogin>>>
+    export type AuthPinLoginMutationBody = PinLoginRequestDto
+    export type AuthPinLoginMutationError = unknown
+    export type AuthPinLoginMutationVariables = {data: PinLoginRequestDto}
+
+    export const useAuthPinLogin = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authPinLogin>>, TError,AuthPinLoginMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authPinLogin>>,
+        TError,
+        AuthPinLoginMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAuthPinLoginMutationOptions(options), queryClient);
     }
-
-
-export const getAuthPinLoginQueryOptions = <TData = Awaited<ReturnType<typeof authPinLogin>>, TError = unknown>(pinLoginRequestDto: PinLoginRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authPinLogin>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getAuthPinLoginQueryKey(pinLoginRequestDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authPinLogin>>> = ({ signal }) => authPinLogin(pinLoginRequestDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authPinLogin>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AuthPinLoginQueryResult = NonNullable<Awaited<ReturnType<typeof authPinLogin>>>
-export type AuthPinLoginQueryError = unknown
-
-
-export function useAuthPinLogin<TData = Awaited<ReturnType<typeof authPinLogin>>, TError = unknown>(
- pinLoginRequestDto: PinLoginRequestDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authPinLogin>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authPinLogin>>,
-          TError,
-          Awaited<ReturnType<typeof authPinLogin>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthPinLogin<TData = Awaited<ReturnType<typeof authPinLogin>>, TError = unknown>(
- pinLoginRequestDto: PinLoginRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authPinLogin>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authPinLogin>>,
-          TError,
-          Awaited<ReturnType<typeof authPinLogin>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthPinLogin<TData = Awaited<ReturnType<typeof authPinLogin>>, TError = unknown>(
- pinLoginRequestDto: PinLoginRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authPinLogin>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthPinLogin<TData = Awaited<ReturnType<typeof authPinLogin>>, TError = unknown>(
- pinLoginRequestDto: PinLoginRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authPinLogin>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getAuthPinLoginQueryOptions(pinLoginRequestDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getAuthRefreshUrl = () => {
+    export const getAuthRefreshUrl = () => {
 
 
 
@@ -383,77 +309,51 @@ export const authRefresh = async (refreshRequestDto?: RefreshRequestDto, options
 
 
 
-export const getAuthRefreshQueryKey = (refreshRequestDto?: RefreshRequestDto,) => {
-    return [
-    'POST', `/api/v1/auth/refresh`, refreshRequestDto
-    ] as const;
+export const getAuthRefreshMutationKey = () => ['authRefresh'] as const;
+
+export const getAuthRefreshMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authRefresh>>, TError,AuthRefreshMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof authRefresh>>, TError,AuthRefreshMutationVariables, TContext> => {
+
+const mutationKey = getAuthRefreshMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authRefresh>>, AuthRefreshMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  authRefresh(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthRefreshMutationResult = NonNullable<Awaited<ReturnType<typeof authRefresh>>>
+    export type AuthRefreshMutationBody = RefreshRequestDto | undefined
+    export type AuthRefreshMutationError = unknown
+    export type AuthRefreshMutationVariables = {data?: RefreshRequestDto}
+
+    export const useAuthRefresh = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authRefresh>>, TError,AuthRefreshMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authRefresh>>,
+        TError,
+        AuthRefreshMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAuthRefreshMutationOptions(options), queryClient);
     }
-
-
-export const getAuthRefreshQueryOptions = <TData = Awaited<ReturnType<typeof authRefresh>>, TError = unknown>(refreshRequestDto?: RefreshRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authRefresh>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getAuthRefreshQueryKey(refreshRequestDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authRefresh>>> = ({ signal }) => authRefresh(refreshRequestDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authRefresh>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AuthRefreshQueryResult = NonNullable<Awaited<ReturnType<typeof authRefresh>>>
-export type AuthRefreshQueryError = unknown
-
-
-export function useAuthRefresh<TData = Awaited<ReturnType<typeof authRefresh>>, TError = unknown>(
- refreshRequestDto: undefined |  RefreshRequestDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authRefresh>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authRefresh>>,
-          TError,
-          Awaited<ReturnType<typeof authRefresh>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthRefresh<TData = Awaited<ReturnType<typeof authRefresh>>, TError = unknown>(
- refreshRequestDto?: RefreshRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authRefresh>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authRefresh>>,
-          TError,
-          Awaited<ReturnType<typeof authRefresh>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthRefresh<TData = Awaited<ReturnType<typeof authRefresh>>, TError = unknown>(
- refreshRequestDto?: RefreshRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authRefresh>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthRefresh<TData = Awaited<ReturnType<typeof authRefresh>>, TError = unknown>(
- refreshRequestDto?: RefreshRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authRefresh>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getAuthRefreshQueryOptions(refreshRequestDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getAuthLogoutUrl = () => {
+    export const getAuthLogoutUrl = () => {
 
 
 
@@ -476,77 +376,51 @@ export const authLogout = async (refreshRequestDto?: RefreshRequestDto, options?
 
 
 
-export const getAuthLogoutQueryKey = (refreshRequestDto?: RefreshRequestDto,) => {
-    return [
-    'POST', `/api/v1/auth/logout`, refreshRequestDto
-    ] as const;
+export const getAuthLogoutMutationKey = () => ['authLogout'] as const;
+
+export const getAuthLogoutMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authLogout>>, TError,AuthLogoutMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof authLogout>>, TError,AuthLogoutMutationVariables, TContext> => {
+
+const mutationKey = getAuthLogoutMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authLogout>>, AuthLogoutMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  authLogout(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthLogoutMutationResult = NonNullable<Awaited<ReturnType<typeof authLogout>>>
+    export type AuthLogoutMutationBody = RefreshRequestDto | undefined
+    export type AuthLogoutMutationError = unknown
+    export type AuthLogoutMutationVariables = {data?: RefreshRequestDto}
+
+    export const useAuthLogout = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authLogout>>, TError,AuthLogoutMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authLogout>>,
+        TError,
+        AuthLogoutMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAuthLogoutMutationOptions(options), queryClient);
     }
-
-
-export const getAuthLogoutQueryOptions = <TData = Awaited<ReturnType<typeof authLogout>>, TError = unknown>(refreshRequestDto?: RefreshRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authLogout>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getAuthLogoutQueryKey(refreshRequestDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authLogout>>> = ({ signal }) => authLogout(refreshRequestDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authLogout>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AuthLogoutQueryResult = NonNullable<Awaited<ReturnType<typeof authLogout>>>
-export type AuthLogoutQueryError = unknown
-
-
-export function useAuthLogout<TData = Awaited<ReturnType<typeof authLogout>>, TError = unknown>(
- refreshRequestDto: undefined |  RefreshRequestDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authLogout>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authLogout>>,
-          TError,
-          Awaited<ReturnType<typeof authLogout>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthLogout<TData = Awaited<ReturnType<typeof authLogout>>, TError = unknown>(
- refreshRequestDto?: RefreshRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authLogout>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authLogout>>,
-          TError,
-          Awaited<ReturnType<typeof authLogout>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthLogout<TData = Awaited<ReturnType<typeof authLogout>>, TError = unknown>(
- refreshRequestDto?: RefreshRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authLogout>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthLogout<TData = Awaited<ReturnType<typeof authLogout>>, TError = unknown>(
- refreshRequestDto?: RefreshRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authLogout>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getAuthLogoutQueryOptions(refreshRequestDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getAuthCsrfUrl = () => {
+    export const getAuthCsrfUrl = () => {
 
 
 
@@ -662,77 +536,51 @@ export const authVerifyEmail = async (tokenRequestDto: TokenRequestDto, options?
 
 
 
-export const getAuthVerifyEmailQueryKey = (tokenRequestDto?: TokenRequestDto,) => {
-    return [
-    'POST', `/api/v1/auth/verify-email`, tokenRequestDto
-    ] as const;
+export const getAuthVerifyEmailMutationKey = () => ['authVerifyEmail'] as const;
+
+export const getAuthVerifyEmailMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authVerifyEmail>>, TError,AuthVerifyEmailMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof authVerifyEmail>>, TError,AuthVerifyEmailMutationVariables, TContext> => {
+
+const mutationKey = getAuthVerifyEmailMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authVerifyEmail>>, AuthVerifyEmailMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  authVerifyEmail(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthVerifyEmailMutationResult = NonNullable<Awaited<ReturnType<typeof authVerifyEmail>>>
+    export type AuthVerifyEmailMutationBody = TokenRequestDto
+    export type AuthVerifyEmailMutationError = unknown
+    export type AuthVerifyEmailMutationVariables = {data: TokenRequestDto}
+
+    export const useAuthVerifyEmail = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authVerifyEmail>>, TError,AuthVerifyEmailMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authVerifyEmail>>,
+        TError,
+        AuthVerifyEmailMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAuthVerifyEmailMutationOptions(options), queryClient);
     }
-
-
-export const getAuthVerifyEmailQueryOptions = <TData = Awaited<ReturnType<typeof authVerifyEmail>>, TError = unknown>(tokenRequestDto: TokenRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authVerifyEmail>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getAuthVerifyEmailQueryKey(tokenRequestDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authVerifyEmail>>> = ({ signal }) => authVerifyEmail(tokenRequestDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authVerifyEmail>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AuthVerifyEmailQueryResult = NonNullable<Awaited<ReturnType<typeof authVerifyEmail>>>
-export type AuthVerifyEmailQueryError = unknown
-
-
-export function useAuthVerifyEmail<TData = Awaited<ReturnType<typeof authVerifyEmail>>, TError = unknown>(
- tokenRequestDto: TokenRequestDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authVerifyEmail>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authVerifyEmail>>,
-          TError,
-          Awaited<ReturnType<typeof authVerifyEmail>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthVerifyEmail<TData = Awaited<ReturnType<typeof authVerifyEmail>>, TError = unknown>(
- tokenRequestDto: TokenRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authVerifyEmail>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authVerifyEmail>>,
-          TError,
-          Awaited<ReturnType<typeof authVerifyEmail>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthVerifyEmail<TData = Awaited<ReturnType<typeof authVerifyEmail>>, TError = unknown>(
- tokenRequestDto: TokenRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authVerifyEmail>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthVerifyEmail<TData = Awaited<ReturnType<typeof authVerifyEmail>>, TError = unknown>(
- tokenRequestDto: TokenRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authVerifyEmail>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getAuthVerifyEmailQueryOptions(tokenRequestDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getAuthResendVerificationUrl = () => {
+    export const getAuthResendVerificationUrl = () => {
 
 
 
@@ -755,77 +603,51 @@ export const authResendVerification = async (emailRequestDto: EmailRequestDto, o
 
 
 
-export const getAuthResendVerificationQueryKey = (emailRequestDto?: EmailRequestDto,) => {
-    return [
-    'POST', `/api/v1/auth/resend-verification`, emailRequestDto
-    ] as const;
+export const getAuthResendVerificationMutationKey = () => ['authResendVerification'] as const;
+
+export const getAuthResendVerificationMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authResendVerification>>, TError,AuthResendVerificationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof authResendVerification>>, TError,AuthResendVerificationMutationVariables, TContext> => {
+
+const mutationKey = getAuthResendVerificationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authResendVerification>>, AuthResendVerificationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  authResendVerification(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthResendVerificationMutationResult = NonNullable<Awaited<ReturnType<typeof authResendVerification>>>
+    export type AuthResendVerificationMutationBody = EmailRequestDto
+    export type AuthResendVerificationMutationError = unknown
+    export type AuthResendVerificationMutationVariables = {data: EmailRequestDto}
+
+    export const useAuthResendVerification = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authResendVerification>>, TError,AuthResendVerificationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authResendVerification>>,
+        TError,
+        AuthResendVerificationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAuthResendVerificationMutationOptions(options), queryClient);
     }
-
-
-export const getAuthResendVerificationQueryOptions = <TData = Awaited<ReturnType<typeof authResendVerification>>, TError = unknown>(emailRequestDto: EmailRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authResendVerification>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getAuthResendVerificationQueryKey(emailRequestDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authResendVerification>>> = ({ signal }) => authResendVerification(emailRequestDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authResendVerification>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AuthResendVerificationQueryResult = NonNullable<Awaited<ReturnType<typeof authResendVerification>>>
-export type AuthResendVerificationQueryError = unknown
-
-
-export function useAuthResendVerification<TData = Awaited<ReturnType<typeof authResendVerification>>, TError = unknown>(
- emailRequestDto: EmailRequestDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authResendVerification>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authResendVerification>>,
-          TError,
-          Awaited<ReturnType<typeof authResendVerification>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthResendVerification<TData = Awaited<ReturnType<typeof authResendVerification>>, TError = unknown>(
- emailRequestDto: EmailRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authResendVerification>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authResendVerification>>,
-          TError,
-          Awaited<ReturnType<typeof authResendVerification>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthResendVerification<TData = Awaited<ReturnType<typeof authResendVerification>>, TError = unknown>(
- emailRequestDto: EmailRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authResendVerification>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthResendVerification<TData = Awaited<ReturnType<typeof authResendVerification>>, TError = unknown>(
- emailRequestDto: EmailRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authResendVerification>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getAuthResendVerificationQueryOptions(emailRequestDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getAuthForgotPasswordUrl = () => {
+    export const getAuthForgotPasswordUrl = () => {
 
 
 
@@ -848,77 +670,51 @@ export const authForgotPassword = async (emailRequestDto: EmailRequestDto, optio
 
 
 
-export const getAuthForgotPasswordQueryKey = (emailRequestDto?: EmailRequestDto,) => {
-    return [
-    'POST', `/api/v1/auth/forgot-password`, emailRequestDto
-    ] as const;
+export const getAuthForgotPasswordMutationKey = () => ['authForgotPassword'] as const;
+
+export const getAuthForgotPasswordMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authForgotPassword>>, TError,AuthForgotPasswordMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof authForgotPassword>>, TError,AuthForgotPasswordMutationVariables, TContext> => {
+
+const mutationKey = getAuthForgotPasswordMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authForgotPassword>>, AuthForgotPasswordMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  authForgotPassword(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthForgotPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof authForgotPassword>>>
+    export type AuthForgotPasswordMutationBody = EmailRequestDto
+    export type AuthForgotPasswordMutationError = unknown
+    export type AuthForgotPasswordMutationVariables = {data: EmailRequestDto}
+
+    export const useAuthForgotPassword = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authForgotPassword>>, TError,AuthForgotPasswordMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authForgotPassword>>,
+        TError,
+        AuthForgotPasswordMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAuthForgotPasswordMutationOptions(options), queryClient);
     }
-
-
-export const getAuthForgotPasswordQueryOptions = <TData = Awaited<ReturnType<typeof authForgotPassword>>, TError = unknown>(emailRequestDto: EmailRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authForgotPassword>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getAuthForgotPasswordQueryKey(emailRequestDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authForgotPassword>>> = ({ signal }) => authForgotPassword(emailRequestDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authForgotPassword>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AuthForgotPasswordQueryResult = NonNullable<Awaited<ReturnType<typeof authForgotPassword>>>
-export type AuthForgotPasswordQueryError = unknown
-
-
-export function useAuthForgotPassword<TData = Awaited<ReturnType<typeof authForgotPassword>>, TError = unknown>(
- emailRequestDto: EmailRequestDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authForgotPassword>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authForgotPassword>>,
-          TError,
-          Awaited<ReturnType<typeof authForgotPassword>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthForgotPassword<TData = Awaited<ReturnType<typeof authForgotPassword>>, TError = unknown>(
- emailRequestDto: EmailRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authForgotPassword>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authForgotPassword>>,
-          TError,
-          Awaited<ReturnType<typeof authForgotPassword>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthForgotPassword<TData = Awaited<ReturnType<typeof authForgotPassword>>, TError = unknown>(
- emailRequestDto: EmailRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authForgotPassword>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthForgotPassword<TData = Awaited<ReturnType<typeof authForgotPassword>>, TError = unknown>(
- emailRequestDto: EmailRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authForgotPassword>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getAuthForgotPasswordQueryOptions(emailRequestDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getAuthResetPasswordUrl = () => {
+    export const getAuthResetPasswordUrl = () => {
 
 
 
@@ -941,77 +737,51 @@ export const authResetPassword = async (resetPasswordRequestDto: ResetPasswordRe
 
 
 
-export const getAuthResetPasswordQueryKey = (resetPasswordRequestDto?: ResetPasswordRequestDto,) => {
-    return [
-    'POST', `/api/v1/auth/reset-password`, resetPasswordRequestDto
-    ] as const;
+export const getAuthResetPasswordMutationKey = () => ['authResetPassword'] as const;
+
+export const getAuthResetPasswordMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authResetPassword>>, TError,AuthResetPasswordMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof authResetPassword>>, TError,AuthResetPasswordMutationVariables, TContext> => {
+
+const mutationKey = getAuthResetPasswordMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authResetPassword>>, AuthResetPasswordMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  authResetPassword(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthResetPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof authResetPassword>>>
+    export type AuthResetPasswordMutationBody = ResetPasswordRequestDto
+    export type AuthResetPasswordMutationError = unknown
+    export type AuthResetPasswordMutationVariables = {data: ResetPasswordRequestDto}
+
+    export const useAuthResetPassword = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authResetPassword>>, TError,AuthResetPasswordMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authResetPassword>>,
+        TError,
+        AuthResetPasswordMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAuthResetPasswordMutationOptions(options), queryClient);
     }
-
-
-export const getAuthResetPasswordQueryOptions = <TData = Awaited<ReturnType<typeof authResetPassword>>, TError = unknown>(resetPasswordRequestDto: ResetPasswordRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authResetPassword>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getAuthResetPasswordQueryKey(resetPasswordRequestDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authResetPassword>>> = ({ signal }) => authResetPassword(resetPasswordRequestDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authResetPassword>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AuthResetPasswordQueryResult = NonNullable<Awaited<ReturnType<typeof authResetPassword>>>
-export type AuthResetPasswordQueryError = unknown
-
-
-export function useAuthResetPassword<TData = Awaited<ReturnType<typeof authResetPassword>>, TError = unknown>(
- resetPasswordRequestDto: ResetPasswordRequestDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authResetPassword>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authResetPassword>>,
-          TError,
-          Awaited<ReturnType<typeof authResetPassword>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthResetPassword<TData = Awaited<ReturnType<typeof authResetPassword>>, TError = unknown>(
- resetPasswordRequestDto: ResetPasswordRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authResetPassword>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authResetPassword>>,
-          TError,
-          Awaited<ReturnType<typeof authResetPassword>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthResetPassword<TData = Awaited<ReturnType<typeof authResetPassword>>, TError = unknown>(
- resetPasswordRequestDto: ResetPasswordRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authResetPassword>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthResetPassword<TData = Awaited<ReturnType<typeof authResetPassword>>, TError = unknown>(
- resetPasswordRequestDto: ResetPasswordRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authResetPassword>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getAuthResetPasswordQueryOptions(resetPasswordRequestDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getAuthChangePasswordUrl = () => {
+    export const getAuthChangePasswordUrl = () => {
 
 
 
@@ -1034,77 +804,51 @@ export const authChangePassword = async (changePasswordRequestDto: ChangePasswor
 
 
 
-export const getAuthChangePasswordQueryKey = (changePasswordRequestDto?: ChangePasswordRequestDto,) => {
-    return [
-    'POST', `/api/v1/auth/change-password`, changePasswordRequestDto
-    ] as const;
+export const getAuthChangePasswordMutationKey = () => ['authChangePassword'] as const;
+
+export const getAuthChangePasswordMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authChangePassword>>, TError,AuthChangePasswordMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof authChangePassword>>, TError,AuthChangePasswordMutationVariables, TContext> => {
+
+const mutationKey = getAuthChangePasswordMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authChangePassword>>, AuthChangePasswordMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  authChangePassword(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthChangePasswordMutationResult = NonNullable<Awaited<ReturnType<typeof authChangePassword>>>
+    export type AuthChangePasswordMutationBody = ChangePasswordRequestDto
+    export type AuthChangePasswordMutationError = unknown
+    export type AuthChangePasswordMutationVariables = {data: ChangePasswordRequestDto}
+
+    export const useAuthChangePassword = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authChangePassword>>, TError,AuthChangePasswordMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authChangePassword>>,
+        TError,
+        AuthChangePasswordMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAuthChangePasswordMutationOptions(options), queryClient);
     }
-
-
-export const getAuthChangePasswordQueryOptions = <TData = Awaited<ReturnType<typeof authChangePassword>>, TError = unknown>(changePasswordRequestDto: ChangePasswordRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authChangePassword>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getAuthChangePasswordQueryKey(changePasswordRequestDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authChangePassword>>> = ({ signal }) => authChangePassword(changePasswordRequestDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authChangePassword>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AuthChangePasswordQueryResult = NonNullable<Awaited<ReturnType<typeof authChangePassword>>>
-export type AuthChangePasswordQueryError = unknown
-
-
-export function useAuthChangePassword<TData = Awaited<ReturnType<typeof authChangePassword>>, TError = unknown>(
- changePasswordRequestDto: ChangePasswordRequestDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authChangePassword>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authChangePassword>>,
-          TError,
-          Awaited<ReturnType<typeof authChangePassword>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthChangePassword<TData = Awaited<ReturnType<typeof authChangePassword>>, TError = unknown>(
- changePasswordRequestDto: ChangePasswordRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authChangePassword>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authChangePassword>>,
-          TError,
-          Awaited<ReturnType<typeof authChangePassword>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthChangePassword<TData = Awaited<ReturnType<typeof authChangePassword>>, TError = unknown>(
- changePasswordRequestDto: ChangePasswordRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authChangePassword>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthChangePassword<TData = Awaited<ReturnType<typeof authChangePassword>>, TError = unknown>(
- changePasswordRequestDto: ChangePasswordRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authChangePassword>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getAuthChangePasswordQueryOptions(changePasswordRequestDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getAuthMeUrl = () => {
+    export const getAuthMeUrl = () => {
 
 
 
@@ -1220,77 +964,51 @@ export const authUpdateMe = async (updateProfileRequestDto: UpdateProfileRequest
 
 
 
-export const getAuthUpdateMeQueryKey = (updateProfileRequestDto?: UpdateProfileRequestDto,) => {
-    return [
-    'PATCH', `/api/v1/auth/me`, updateProfileRequestDto
-    ] as const;
+export const getAuthUpdateMeMutationKey = () => ['authUpdateMe'] as const;
+
+export const getAuthUpdateMeMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authUpdateMe>>, TError,AuthUpdateMeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof authUpdateMe>>, TError,AuthUpdateMeMutationVariables, TContext> => {
+
+const mutationKey = getAuthUpdateMeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authUpdateMe>>, AuthUpdateMeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  authUpdateMe(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthUpdateMeMutationResult = NonNullable<Awaited<ReturnType<typeof authUpdateMe>>>
+    export type AuthUpdateMeMutationBody = UpdateProfileRequestDto
+    export type AuthUpdateMeMutationError = unknown
+    export type AuthUpdateMeMutationVariables = {data: UpdateProfileRequestDto}
+
+    export const useAuthUpdateMe = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authUpdateMe>>, TError,AuthUpdateMeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authUpdateMe>>,
+        TError,
+        AuthUpdateMeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAuthUpdateMeMutationOptions(options), queryClient);
     }
-
-
-export const getAuthUpdateMeQueryOptions = <TData = Awaited<ReturnType<typeof authUpdateMe>>, TError = unknown>(updateProfileRequestDto: UpdateProfileRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authUpdateMe>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getAuthUpdateMeQueryKey(updateProfileRequestDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authUpdateMe>>> = ({ signal }) => authUpdateMe(updateProfileRequestDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authUpdateMe>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AuthUpdateMeQueryResult = NonNullable<Awaited<ReturnType<typeof authUpdateMe>>>
-export type AuthUpdateMeQueryError = unknown
-
-
-export function useAuthUpdateMe<TData = Awaited<ReturnType<typeof authUpdateMe>>, TError = unknown>(
- updateProfileRequestDto: UpdateProfileRequestDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authUpdateMe>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authUpdateMe>>,
-          TError,
-          Awaited<ReturnType<typeof authUpdateMe>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthUpdateMe<TData = Awaited<ReturnType<typeof authUpdateMe>>, TError = unknown>(
- updateProfileRequestDto: UpdateProfileRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authUpdateMe>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authUpdateMe>>,
-          TError,
-          Awaited<ReturnType<typeof authUpdateMe>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthUpdateMe<TData = Awaited<ReturnType<typeof authUpdateMe>>, TError = unknown>(
- updateProfileRequestDto: UpdateProfileRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authUpdateMe>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthUpdateMe<TData = Awaited<ReturnType<typeof authUpdateMe>>, TError = unknown>(
- updateProfileRequestDto: UpdateProfileRequestDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authUpdateMe>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getAuthUpdateMeQueryOptions(updateProfileRequestDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getAuthSessionsUrl = () => {
+    export const getAuthSessionsUrl = () => {
 
 
 
@@ -1406,73 +1124,47 @@ export const authRevokeSession = async (id: string, options?: Parameters<typeof 
 
 
 
-export const getAuthRevokeSessionQueryKey = (id: string,) => {
-    return [
-    'DELETE', `/api/v1/auth/sessions/${id}`
-    ] as const;
+export const getAuthRevokeSessionMutationKey = () => ['authRevokeSession'] as const;
+
+export const getAuthRevokeSessionMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authRevokeSession>>, TError,AuthRevokeSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof authRevokeSession>>, TError,AuthRevokeSessionMutationVariables, TContext> => {
+
+const mutationKey = getAuthRevokeSessionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authRevokeSession>>, AuthRevokeSessionMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  authRevokeSession(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AuthRevokeSessionMutationResult = NonNullable<Awaited<ReturnType<typeof authRevokeSession>>>
+
+    export type AuthRevokeSessionMutationError = unknown
+    export type AuthRevokeSessionMutationVariables = {id: string}
+
+    export const useAuthRevokeSession = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authRevokeSession>>, TError,AuthRevokeSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof authRevokeSession>>,
+        TError,
+        AuthRevokeSessionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAuthRevokeSessionMutationOptions(options), queryClient);
     }
-
-
-export const getAuthRevokeSessionQueryOptions = <TData = Awaited<ReturnType<typeof authRevokeSession>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authRevokeSession>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getAuthRevokeSessionQueryKey(id);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authRevokeSession>>> = ({ signal }) => authRevokeSession(id, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authRevokeSession>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type AuthRevokeSessionQueryResult = NonNullable<Awaited<ReturnType<typeof authRevokeSession>>>
-export type AuthRevokeSessionQueryError = unknown
-
-
-export function useAuthRevokeSession<TData = Awaited<ReturnType<typeof authRevokeSession>>, TError = unknown>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof authRevokeSession>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authRevokeSession>>,
-          TError,
-          Awaited<ReturnType<typeof authRevokeSession>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthRevokeSession<TData = Awaited<ReturnType<typeof authRevokeSession>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authRevokeSession>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof authRevokeSession>>,
-          TError,
-          Awaited<ReturnType<typeof authRevokeSession>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthRevokeSession<TData = Awaited<ReturnType<typeof authRevokeSession>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authRevokeSession>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAuthRevokeSession<TData = Awaited<ReturnType<typeof authRevokeSession>>, TError = unknown>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof authRevokeSession>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getAuthRevokeSessionQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

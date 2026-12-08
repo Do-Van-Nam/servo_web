@@ -6,16 +6,20 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
@@ -279,83 +283,51 @@ export const qrPlaceOrder = async (token: string,
 
 
 
-export const getQrPlaceOrderQueryKey = (token: string,
-    qrPlaceOrderDto?: QrPlaceOrderDto,) => {
-    return [
-    'POST', `/api/v1/qr/${token}/orders`, qrPlaceOrderDto
-    ] as const;
+export const getQrPlaceOrderMutationKey = () => ['qrPlaceOrder'] as const;
+
+export const getQrPlaceOrderMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof qrPlaceOrder>>, TError,QrPlaceOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof qrPlaceOrder>>, TError,QrPlaceOrderMutationVariables, TContext> => {
+
+const mutationKey = getQrPlaceOrderMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof qrPlaceOrder>>, QrPlaceOrderMutationVariables> = (props) => {
+          const {token,data} = props ?? {};
+
+          return  qrPlaceOrder(token,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type QrPlaceOrderMutationResult = NonNullable<Awaited<ReturnType<typeof qrPlaceOrder>>>
+    export type QrPlaceOrderMutationBody = QrPlaceOrderDto
+    export type QrPlaceOrderMutationError = unknown
+    export type QrPlaceOrderMutationVariables = {token: string;data: QrPlaceOrderDto}
+
+    export const useQrPlaceOrder = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof qrPlaceOrder>>, TError,QrPlaceOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof qrPlaceOrder>>,
+        TError,
+        QrPlaceOrderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getQrPlaceOrderMutationOptions(options), queryClient);
     }
-
-
-export const getQrPlaceOrderQueryOptions = <TData = Awaited<ReturnType<typeof qrPlaceOrder>>, TError = unknown>(token: string,
-    qrPlaceOrderDto: QrPlaceOrderDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof qrPlaceOrder>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getQrPlaceOrderQueryKey(token,qrPlaceOrderDto);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof qrPlaceOrder>>> = ({ signal }) => qrPlaceOrder(token,qrPlaceOrderDto, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: token !== null && token !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof qrPlaceOrder>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type QrPlaceOrderQueryResult = NonNullable<Awaited<ReturnType<typeof qrPlaceOrder>>>
-export type QrPlaceOrderQueryError = unknown
-
-
-export function useQrPlaceOrder<TData = Awaited<ReturnType<typeof qrPlaceOrder>>, TError = unknown>(
- token: string,
-    qrPlaceOrderDto: QrPlaceOrderDto, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof qrPlaceOrder>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof qrPlaceOrder>>,
-          TError,
-          Awaited<ReturnType<typeof qrPlaceOrder>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useQrPlaceOrder<TData = Awaited<ReturnType<typeof qrPlaceOrder>>, TError = unknown>(
- token: string,
-    qrPlaceOrderDto: QrPlaceOrderDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof qrPlaceOrder>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof qrPlaceOrder>>,
-          TError,
-          Awaited<ReturnType<typeof qrPlaceOrder>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useQrPlaceOrder<TData = Awaited<ReturnType<typeof qrPlaceOrder>>, TError = unknown>(
- token: string,
-    qrPlaceOrderDto: QrPlaceOrderDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof qrPlaceOrder>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useQrPlaceOrder<TData = Awaited<ReturnType<typeof qrPlaceOrder>>, TError = unknown>(
- token: string,
-    qrPlaceOrderDto: QrPlaceOrderDto, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof qrPlaceOrder>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getQrPlaceOrderQueryOptions(token,qrPlaceOrderDto,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getQrCallStaffUrl = (token: string,) => {
+    export const getQrCallStaffUrl = (token: string,) => {
 
 
 
@@ -378,77 +350,51 @@ export const qrCallStaff = async (token: string, options?: Parameters<typeof cus
 
 
 
-export const getQrCallStaffQueryKey = (token: string,) => {
-    return [
-    'POST', `/api/v1/qr/${token}/call-staff`
-    ] as const;
+export const getQrCallStaffMutationKey = () => ['qrCallStaff'] as const;
+
+export const getQrCallStaffMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof qrCallStaff>>, TError,QrCallStaffMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof qrCallStaff>>, TError,QrCallStaffMutationVariables, TContext> => {
+
+const mutationKey = getQrCallStaffMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof qrCallStaff>>, QrCallStaffMutationVariables> = (props) => {
+          const {token} = props ?? {};
+
+          return  qrCallStaff(token,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type QrCallStaffMutationResult = NonNullable<Awaited<ReturnType<typeof qrCallStaff>>>
+
+    export type QrCallStaffMutationError = unknown
+    export type QrCallStaffMutationVariables = {token: string}
+
+    export const useQrCallStaff = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof qrCallStaff>>, TError,QrCallStaffMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof qrCallStaff>>,
+        TError,
+        QrCallStaffMutationVariables,
+        TContext
+      > => {
+      return useMutation(getQrCallStaffMutationOptions(options), queryClient);
     }
-
-
-export const getQrCallStaffQueryOptions = <TData = Awaited<ReturnType<typeof qrCallStaff>>, TError = unknown>(token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof qrCallStaff>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getQrCallStaffQueryKey(token);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof qrCallStaff>>> = ({ signal }) => qrCallStaff(token, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: token !== null && token !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof qrCallStaff>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type QrCallStaffQueryResult = NonNullable<Awaited<ReturnType<typeof qrCallStaff>>>
-export type QrCallStaffQueryError = unknown
-
-
-export function useQrCallStaff<TData = Awaited<ReturnType<typeof qrCallStaff>>, TError = unknown>(
- token: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof qrCallStaff>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof qrCallStaff>>,
-          TError,
-          Awaited<ReturnType<typeof qrCallStaff>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useQrCallStaff<TData = Awaited<ReturnType<typeof qrCallStaff>>, TError = unknown>(
- token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof qrCallStaff>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof qrCallStaff>>,
-          TError,
-          Awaited<ReturnType<typeof qrCallStaff>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useQrCallStaff<TData = Awaited<ReturnType<typeof qrCallStaff>>, TError = unknown>(
- token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof qrCallStaff>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useQrCallStaff<TData = Awaited<ReturnType<typeof qrCallStaff>>, TError = unknown>(
- token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof qrCallStaff>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getQrCallStaffQueryOptions(token,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getQrRequestBillUrl = (token: string,) => {
+    export const getQrRequestBillUrl = (token: string,) => {
 
 
 
@@ -471,77 +417,51 @@ export const qrRequestBill = async (token: string, options?: Parameters<typeof c
 
 
 
-export const getQrRequestBillQueryKey = (token: string,) => {
-    return [
-    'POST', `/api/v1/qr/${token}/request-bill`
-    ] as const;
+export const getQrRequestBillMutationKey = () => ['qrRequestBill'] as const;
+
+export const getQrRequestBillMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof qrRequestBill>>, TError,QrRequestBillMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof qrRequestBill>>, TError,QrRequestBillMutationVariables, TContext> => {
+
+const mutationKey = getQrRequestBillMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof qrRequestBill>>, QrRequestBillMutationVariables> = (props) => {
+          const {token} = props ?? {};
+
+          return  qrRequestBill(token,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type QrRequestBillMutationResult = NonNullable<Awaited<ReturnType<typeof qrRequestBill>>>
+
+    export type QrRequestBillMutationError = unknown
+    export type QrRequestBillMutationVariables = {token: string}
+
+    export const useQrRequestBill = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof qrRequestBill>>, TError,QrRequestBillMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof qrRequestBill>>,
+        TError,
+        QrRequestBillMutationVariables,
+        TContext
+      > => {
+      return useMutation(getQrRequestBillMutationOptions(options), queryClient);
     }
-
-
-export const getQrRequestBillQueryOptions = <TData = Awaited<ReturnType<typeof qrRequestBill>>, TError = unknown>(token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof qrRequestBill>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getQrRequestBillQueryKey(token);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof qrRequestBill>>> = ({ signal }) => qrRequestBill(token, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: token !== null && token !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof qrRequestBill>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type QrRequestBillQueryResult = NonNullable<Awaited<ReturnType<typeof qrRequestBill>>>
-export type QrRequestBillQueryError = unknown
-
-
-export function useQrRequestBill<TData = Awaited<ReturnType<typeof qrRequestBill>>, TError = unknown>(
- token: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof qrRequestBill>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof qrRequestBill>>,
-          TError,
-          Awaited<ReturnType<typeof qrRequestBill>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useQrRequestBill<TData = Awaited<ReturnType<typeof qrRequestBill>>, TError = unknown>(
- token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof qrRequestBill>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof qrRequestBill>>,
-          TError,
-          Awaited<ReturnType<typeof qrRequestBill>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useQrRequestBill<TData = Awaited<ReturnType<typeof qrRequestBill>>, TError = unknown>(
- token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof qrRequestBill>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useQrRequestBill<TData = Awaited<ReturnType<typeof qrRequestBill>>, TError = unknown>(
- token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof qrRequestBill>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getQrRequestBillQueryOptions(token,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getQrEventsUrl = (token: string,) => {
+    export const getQrEventsUrl = (token: string,) => {
 
 
 

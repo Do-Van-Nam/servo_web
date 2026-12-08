@@ -158,6 +158,9 @@
     "empty": "No dishes in this category yet",
     "unavailable": "Temporarily unavailable"
   },
+  "seo": {
+    "ogAlt": "Servo — Vietnamese dining, book a table and order online"
+  },
   "book": {
     "metaTitle": "Book a table",
     "metaDescription": "Choose a date, time and party size — Servo holds your table.",
@@ -185,7 +188,9 @@
     "again": "Make another booking",
     "slotFull": "That time is fully booked",
     "missingFields": "Pick a time and enter name & phone",
-    "loadingSlots": "Checking availability…"
+    "loadingSlots": "Checking availability…",
+    "noSlots": "No free time slots on this day",
+    "weekday": "{day, select, 0 {Sun} 1 {Mon} 2 {Tue} 3 {Wed} 4 {Thu} 5 {Fri} other {Sat}}"
   },
   "cart": {
     "metaTitle": "Cart & checkout",
@@ -403,7 +408,8 @@
       "unknownDevice": "Unknown device",
       "lastUsed": "Active {time}",
       "revoke": "Sign out",
-      "revoked": "Session signed out"
+      "revoked": "Session signed out",
+      "empty": "No other signed-in sessions"
     },
     "notificationPrefs": {
       "title": "Notification settings",
@@ -424,6 +430,15 @@
         "denied": "Your browser is blocking notifications. Allow them in the site settings.",
         "unsupported": "This browser does not support push notifications",
         "unavailable": "Push notifications are not enabled on the server"
+      },
+      "types": {
+        "ORDER_CREATED": "New orders",
+        "ORDER_READY": "Dishes ready",
+        "ORDER_LATE": "Late orders",
+        "TABLE_CALL_STAFF": "Table calls staff",
+        "TABLE_BILL_REQUESTED": "Bill requested",
+        "RESERVATION_CREATED": "New reservations",
+        "ACCOUNT_SECURITY": "Account security"
       }
     }
   },
@@ -440,11 +455,11 @@
     "viewAll": "View all",
     "ORDER_CREATED": {
       "title": "New order #{code}",
-      "body": "{where} · {items, plural, one {# item} other {# items}} waiting for the kitchen"
+      "body": "{where} · waiting for the kitchen"
     },
     "ORDER_READY": {
       "title": "Order #{code} is ready",
-      "body": "Take it to {where}"
+      "body": "{where} · ready to serve"
     },
     "ORDER_LATE": {
       "title": "Order #{code} is late",
@@ -465,6 +480,14 @@
     "ACCOUNT_SECURITY": {
       "title": "Account security alert",
       "body": "{event}"
+    },
+    "open": "Open",
+    "where": {
+      "table": "Table {table}",
+      "online": "Online order"
+    },
+    "securityEvents": {
+      "password_changed": "Your password was just changed. If this was not you, reset your password now."
     }
   },
   "admin": {
@@ -585,7 +608,8 @@
       "created": "Added table {name}",
       "updated": "Saved table {name}",
       "deleted": "Deleted table {name}",
-      "restored": "Restored table {name}"
+      "restored": "Restored table {name}",
+      "downloadQr": "Download QR"
     },
     "kitchen": {
       "summary": "{pending} waiting · {cooking} cooking · {ready} ready",

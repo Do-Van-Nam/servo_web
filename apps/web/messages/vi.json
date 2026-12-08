@@ -158,6 +158,9 @@
     "empty": "Chưa có món nào trong danh mục này",
     "unavailable": "Món tạm hết"
   },
+  "seo": {
+    "ogAlt": "Servo — ẩm thực Việt, đặt bàn và gọi món trực tuyến"
+  },
   "book": {
     "metaTitle": "Đặt bàn",
     "metaDescription": "Chọn ngày, giờ và số khách — Servo giữ bàn cho bạn.",
@@ -185,7 +188,9 @@
     "again": "Đặt bàn khác",
     "slotFull": "Khung giờ đã kín bàn",
     "missingFields": "Chọn giờ và nhập họ tên, số điện thoại",
-    "loadingSlots": "Đang kiểm tra bàn trống…"
+    "loadingSlots": "Đang kiểm tra bàn trống…",
+    "noSlots": "Ngày này không còn khung giờ trống",
+    "weekday": "{day, select, 0 {CN} 1 {T2} 2 {T3} 3 {T4} 4 {T5} 5 {T6} other {T7}}"
   },
   "cart": {
     "metaTitle": "Giỏ hàng & thanh toán",
@@ -403,7 +408,8 @@
       "unknownDevice": "Thiết bị không xác định",
       "lastUsed": "Hoạt động {time}",
       "revoke": "Đăng xuất",
-      "revoked": "Đã đăng xuất phiên"
+      "revoked": "Đã đăng xuất phiên",
+      "empty": "Không có phiên đăng nhập nào khác"
     },
     "notificationPrefs": {
       "title": "Cài đặt thông báo",
@@ -424,6 +430,15 @@
         "denied": "Trình duyệt đang chặn thông báo. Hãy cho phép trong phần cài đặt trang.",
         "unsupported": "Trình duyệt này không hỗ trợ thông báo đẩy",
         "unavailable": "Máy chủ chưa bật thông báo đẩy"
+      },
+      "types": {
+        "ORDER_CREATED": "Đơn hàng mới",
+        "ORDER_READY": "Món đã sẵn sàng",
+        "ORDER_LATE": "Đơn bị trễ",
+        "TABLE_CALL_STAFF": "Bàn gọi phục vụ",
+        "TABLE_BILL_REQUESTED": "Bàn yêu cầu thanh toán",
+        "RESERVATION_CREATED": "Đặt bàn mới",
+        "ACCOUNT_SECURITY": "Bảo mật tài khoản"
       }
     }
   },
@@ -440,11 +455,11 @@
     "viewAll": "Xem tất cả",
     "ORDER_CREATED": {
       "title": "Đơn mới #{code}",
-      "body": "{where} · {items} món đang chờ bếp nhận"
+      "body": "{where} · đang chờ bếp nhận"
     },
     "ORDER_READY": {
       "title": "Đơn #{code} đã sẵn sàng",
-      "body": "Mang ra {where}"
+      "body": "{where} · mang ra cho khách"
     },
     "ORDER_LATE": {
       "title": "Đơn #{code} đang trễ",
@@ -465,6 +480,14 @@
     "ACCOUNT_SECURITY": {
       "title": "Cảnh báo bảo mật tài khoản",
       "body": "{event}"
+    },
+    "open": "Xem",
+    "where": {
+      "table": "Bàn {table}",
+      "online": "Đơn online"
+    },
+    "securityEvents": {
+      "password_changed": "Mật khẩu của bạn vừa được thay đổi. Nếu không phải bạn, hãy đặt lại mật khẩu ngay."
     }
   },
   "admin": {
@@ -585,7 +608,8 @@
       "created": "Đã thêm bàn {name}",
       "updated": "Đã lưu bàn {name}",
       "deleted": "Đã xóa bàn {name}",
-      "restored": "Đã khôi phục bàn {name}"
+      "restored": "Đã khôi phục bàn {name}",
+      "downloadQr": "Tải mã QR"
     },
     "kitchen": {
       "summary": "{pending} chờ · {cooking} đang làm · {ready} xong",
