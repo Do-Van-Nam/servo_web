@@ -46,7 +46,7 @@ describe.skipIf(skipE2e)('auth (e2e)', () => {
       new RegExp(`${AUTH_COOKIES.refresh}=.*Path=/api/v1/auth.*HttpOnly`, 'i'),
     );
 
-    const mail = t.mail.last('verify-email', 'guest@servo.local');
+    const mail = await t.mail.waitFor('verify-email', 'guest@servo.local');
     expect(mail?.template).toBe('verify-email');
     const token =
       mail?.template === 'verify-email' ? new URL(mail.props.url).searchParams.get('token') : null;
@@ -151,7 +151,7 @@ describe.skipIf(skipE2e)('auth (e2e)', () => {
       (await anon.post(`${API}/auth/forgot-password`, { email: 'nobody@servo.local' })).status,
     ).toBe(200);
     await anon.post(`${API}/auth/forgot-password`, { email: 'guest@servo.local' });
-    const mail = t.mail.last('reset-password', 'guest@servo.local');
+    const mail = await t.mail.waitFor('reset-password', 'guest@servo.local');
     const token =
       mail?.template === 'reset-password'
         ? new URL(mail.props.url).searchParams.get('token')

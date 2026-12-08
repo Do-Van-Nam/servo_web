@@ -10,7 +10,8 @@ if (infra.available) {
 process.env.NODE_ENV = 'test';
 process.env.LOG_LEVEL = 'silent';
 process.env.THROTTLE_ENABLED = 'false';
-process.env.RUN_WORKERS = 'false';
+// Workers on: mails / notifications go through BullMQ like in production.
+process.env.RUN_WORKERS = 'true';
 process.env.SWAGGER_ENABLED = 'false';
 process.env.SENTRY_DSN = '';
 process.env.COOKIE_SECURE = 'false';

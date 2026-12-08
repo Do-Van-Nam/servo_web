@@ -29,6 +29,20 @@ export class CapturingMailTransport {
   last(template: MailMessage['template'], to?: string): MailMessage | undefined {
     return [...this.sent].reverse().find((m) => m.template === template && (!to || m.to === to));
   }
+
+  /** Mails go through the BullMQ `mail` queue, so delivery is asynchronous: poll for it. */
+  async waitFor(
+    template: MailMessage['template'],
+    to?: string,
+    timeoutMs = 10_000,
+  ): Promise<MailMessage | undefined> {
+    const deadline = Date.now() + timeoutMs;
+    for (;;) {
+      const found = this.last(template, to);
+      if (found || Date.now() > deadline) return found;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  }
 }
 
 export interface TestApp {

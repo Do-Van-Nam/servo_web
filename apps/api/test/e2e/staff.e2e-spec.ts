@@ -44,7 +44,7 @@ describe.skipIf(skipE2e)('staff management (e2e)', () => {
     });
     expect(created.status).toBe(201);
     expect(created.body).toMatchObject({ role: 'WAITER', hasPin: true, phone: '0903118274' });
-    const invite = t.mail.last('staff-invite', 'linh@servo.local');
+    const invite = await t.mail.waitFor('staff-invite', 'linh@servo.local');
     expect(invite?.template === 'staff-invite' && invite.props.url).toContain('invite=1');
 
     const forbidden = await manager.post(`${API}/staff`, {
