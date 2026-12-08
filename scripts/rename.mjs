@@ -18,6 +18,8 @@ import { parseArgs } from 'node:util';
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 
 const { values } = parseArgs({
+  // pnpm forwards a literal `--`; ignore positionals.
+  args: process.argv.slice(2).filter((a) => a !== '--'),
   options: {
     name: { type: 'string' },
     scope: { type: 'string' },
