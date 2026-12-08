@@ -12,6 +12,14 @@ test('dish: create, edit, delete with undo', async ({ page }) => {
   const name = `Món E2E ${Date.now().toString(36)}`;
   await login(page, ACCOUNTS.admin, '/admin/menu');
   await expect(page.getByRole('heading', { level: 1, name: 'Quản lý thực đơn' })).toBeVisible();
+  // No horizontal page overflow: on mobile it widens the layout viewport and pushes
+  // fixed dialogs off-screen (an escaped absolutely-positioned sr-only span did this once).
+  await page.waitForLoadState('networkidle');
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+  ).toBeLessThanOrEqual(0);
 
   // Create
   await page.getByRole('button', { name: 'Thêm món' }).click();

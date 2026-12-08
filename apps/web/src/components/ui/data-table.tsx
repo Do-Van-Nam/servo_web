@@ -96,7 +96,7 @@ export function DataTable<T>({
   return (
     <div className={cn('flex flex-col gap-4', className)}>
       {toolbar}
-      <div className="overflow-x-auto rounded-card bg-surface-1 px-5 py-2">
+      <div className="relative overflow-x-auto rounded-card bg-surface-1 px-5 py-2">
         <div role="table" aria-label={label} aria-busy={loading || undefined}>
           <div role="rowgroup">
             <div

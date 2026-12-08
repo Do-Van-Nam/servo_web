@@ -16,12 +16,16 @@ export default defineConfig({
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL,
+    // Specs assert Vietnamese copy (default locale); without this, next-intl detects the
+    // browser's en-US Accept-Language and redirects to /en.
+    locale: 'vi-VN',
+    timezoneId: 'Asia/Ho_Chi_Minh',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], locale: 'vi-VN' } },
+    { name: 'mobile', use: { ...devices['Pixel 7'], locale: 'vi-VN' } },
   ],
   webServer: {
     command: 'pnpm start',

@@ -35,7 +35,7 @@ export async function placeQrOrder(): Promise<void> {
   const table = await pickTable();
   const api = await request.newContext({ baseURL: `${API_URL}/` });
   try {
-    const dishes = (await (await api.get('menu/dishes?limit=20')).json()) as DishPage;
+    const dishes = (await (await api.get('dishes?limit=20')).json()) as DishPage;
     const dish = dishes.items.find((d) => d.inStock);
     if (!dish) throw new Error('No in-stock dish to order');
     const res = await api.post(`qr/${table.qrToken}/orders`, {

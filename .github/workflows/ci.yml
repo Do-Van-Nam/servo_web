@@ -103,7 +103,7 @@ jobs:
       - run: pnpm --filter @servo/web exec playwright install --with-deps chromium
       - name: Start API and web
         run: |
-          pnpm --filter @servo/api start > api.log 2>&1 &
+          THROTTLE_ENABLED=false pnpm --filter @servo/api start > api.log 2>&1 &
           pnpm --filter @servo/web start > web.log 2>&1 &
           npx --yes wait-on@8 -t 120000 http://localhost:4000/health/ready http://localhost:3000/robots.txt
       - run: pnpm --filter @servo/web test:e2e

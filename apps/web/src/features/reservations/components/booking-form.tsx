@@ -153,7 +153,8 @@ export function BookingForm({ holdMinutes }: BookingFormProps) {
                 label={t('time')}
                 slots={slots}
                 value={selectedStillFree ? time : null}
-                loading={availability.isPending}
+                // Previous availability stays visible while the new one loads; it must not be pickable.
+                loading={availability.isPending || availability.isPlaceholderData}
                 onChange={setTime}
                 onFull={() => {
                   toast.info(t('slotFull'));

@@ -32,7 +32,7 @@ export function DialogContent({
       <div className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center p-5">
         <DialogPrimitive.Content
           className={cn(
-            'pointer-events-auto flex max-h-[88vh] w-full max-w-modal flex-col gap-4.5 overflow-auto rounded-sheet bg-surface-1 p-6 text-primary shadow-float outline-none animate-sw-pop',
+            'pointer-events-auto flex max-h-[88vh] w-full min-w-0 max-w-modal flex-col gap-4.5 overflow-auto rounded-sheet bg-surface-1 p-6 text-primary shadow-float outline-none animate-sw-pop',
             className,
           )}
           {...props}
@@ -89,7 +89,7 @@ export function SheetContent({
       <div className="pointer-events-none fixed inset-0 z-40 flex items-end justify-center">
         <DialogPrimitive.Content
           className={cn(
-            'pointer-events-auto flex max-h-[82vh] w-full max-w-qr flex-col gap-3.5 overflow-auto rounded-t-sheet bg-surface-1 px-4.5 pt-2.5 pb-6 text-primary outline-none animate-sw-sheet',
+            'pointer-events-auto flex max-h-[82vh] w-full min-w-0 max-w-qr flex-col gap-3.5 overflow-auto rounded-t-sheet bg-surface-1 px-4.5 pt-2.5 pb-6 text-primary outline-none animate-sw-sheet',
             className,
           )}
           {...props}

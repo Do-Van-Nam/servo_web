@@ -15,7 +15,8 @@ export class BullDispatchQueue implements DispatchQueue {
 
   enqueue(job: DispatchJob): Promise<void> {
     return this.queue.add(QueueName.NOTIFICATIONS, job.channel, job, {
-      jobId: `${job.notificationId}:${job.channel}`,
+      // BullMQ rejects custom ids containing ":" (its key separator).
+      jobId: `${job.notificationId}-${job.channel}`,
     });
   }
 }
