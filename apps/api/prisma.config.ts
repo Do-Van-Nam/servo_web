@@ -3,7 +3,9 @@ import { loadRootEnv } from './src/core/config/load-env';
 
 loadRootEnv(process.cwd());
 
-const url = process.env.DATABASE_URL;
+// Migrations need a direct connection: Neon's pooled host (PgBouncer, transaction mode) does not
+// support the session-level advisory lock Prisma Migrate takes. Falls back to DATABASE_URL.
+const url = process.env.DIRECT_URL?.trim() || process.env.DATABASE_URL;
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',

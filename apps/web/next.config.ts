@@ -25,6 +25,29 @@ function remoteImagePatterns(): NonNullable<NextConfig['images']>['remotePattern
   ];
 }
 
+/**
+ * When the public API URL is on the site's own origin (web and API on unrelated domains, e.g.
+ * `*.vercel.app` + `*.onrender.com`), Next proxies it to `API_INTERNAL_URL` so the API's
+ * `SameSite=Lax` cookies stay first-party.
+ */
+function apiRewrites(): { source: string; destination: string }[] {
+  const site = process.env.NEXT_PUBLIC_SITE_URL;
+  const publicApi = process.env.NEXT_PUBLIC_API_URL;
+  const internalApi = process.env.API_INTERNAL_URL;
+  if (!site || !publicApi || !internalApi) return [];
+  const publicUrl = new URL(publicApi);
+  if (publicUrl.origin !== new URL(site).origin) return [];
+  if (publicUrl.origin === new URL(internalApi).origin) {
+    throw new Error('API_INTERNAL_URL must not point at the web origin (rewrite loop)');
+  }
+  return [
+    {
+      source: `${publicUrl.pathname.replace(/\/$/, '')}/:path*`,
+      destination: `${internalApi.replace(/\/$/, '')}/:path*`,
+    },
+  ];
+}
+
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
@@ -40,6 +63,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   transpilePackages: ['@servo/api-client', '@servo/contracts', '@servo/design-tokens'],
   images: { remotePatterns: remoteImagePatterns() },
+  rewrites() {
+    return Promise.resolve(apiRewrites());
+  },
   headers() {
     return Promise.resolve([{ source: '/:path*', headers: securityHeaders }]);
   },

@@ -1,0 +1,44 @@
+{
+  // F5 → "Full stack" chạy API + web ở chế độ watch, debugger tự gắn vào mọi tiến trình Node
+  // (Nest, Next server) và mở Chrome để debug code client. Cần `pnpm infra:up` trước.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "API (NestJS)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm --filter @servo/api dev",
+      "cwd": "${workspaceFolder}",
+      "skipFiles": ["<node_internals>/**", "**/node_modules/**"]
+    },
+    {
+      "name": "Web: server (Next.js)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm --filter @servo/web dev",
+      "cwd": "${workspaceFolder}",
+      "skipFiles": ["<node_internals>/**", "**/node_modules/**"]
+    },
+    {
+      "name": "Web: client (Chrome)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:3000",
+      "webRoot": "${workspaceFolder}/apps/web"
+    },
+    {
+      "name": "API e2e (Vitest)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm --filter @servo/api test:e2e",
+      "cwd": "${workspaceFolder}"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Full stack",
+      "configurations": ["API (NestJS)", "Web: server (Next.js)", "Web: client (Chrome)"],
+      "stopAll": true
+    }
+  ]
+}

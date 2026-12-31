@@ -1,0 +1,38 @@
+# Render Blueprint: NestJS API (+ in-process BullMQ workers) and Redis. Web: Vercel, database: Neon.
+# Migrations are not run here (the runtime image has no Prisma CLI): run `pnpm db:deploy` with
+# DIRECT_URL pointing at Neon before releasing a schema change.
+services:
+  - type: keyvalue
+    name: servo-redis
+    plan: free
+    region: singapore # keep close to the Neon region; cannot be changed after creation
+    maxmemoryPolicy: noeviction # required by BullMQ
+    ipAllowList: [] # private network only
+
+  - type: web
+    name: servo-api
+    runtime: docker
+    # Free instances sleep when idle, which also stops workers and the late-order cron.
+    # Use `starter` or higher for real traffic.
+    plan: free
+    region: singapore
+    dockerfilePath: ./docker/api.Dockerfile
+    dockerContext: .
+    healthCheckPath: /health/live
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: PORT, value: '4000' }
+      - { key: API_PORT, value: '4000' }
+      - { key: RUN_WORKERS, value: 'true' }
+      - { key: TRUST_PROXY, value: 'true' }
+      - { key: COOKIE_SECURE, value: 'true' }
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: servo-redis, property: connectionString }
+      - { key: JWT_ACCESS_SECRET, generateValue: true }
+      - { key: CSRF_SECRET, generateValue: true }
+      # Asked once when the Blueprint is created.
+      - { key: DATABASE_URL, sync: false } # Neon pooled URL
+      - { key: API_PUBLIC_URL, sync: false } # https://<api>.onrender.com
+      - { key: WEB_PUBLIC_URL, sync: false } # https://<web>.vercel.app
+      - { key: CORS_ORIGINS, sync: false } # same value as WEB_PUBLIC_URL
+      # Add SMTP_* (mail) and S3_* (uploads) in the dashboard; see .env.example.
